@@ -120,6 +120,48 @@ public final class SellingBinGameTests {
         helper.succeed();
     }
 
+    @GameTest(templateNamespace = NAMESPACE, template = "market", batch = "bin_units")
+    public static void oneBlockInTheBinPaysLikeNinePieces(GameTestHelper helper) {
+        MarketManager market = MarketManager.get();
+        market.resetAll();
+        try {
+            SellingBinBlockEntity bin = placeBin(helper);
+            // test data: bone meal 10, bone block 90 with units 9, one group
+            ItemStack block = new ItemStack(Items.BONE_BLOCK);
+            long quote = FarmersExchangeAPI.getSellPrice(block);
+            double unitPrice = FarmersExchangeAPI.getUnitSellPrice(block);
+            helper.assertTrue(FarmersExchangeAPI.getBasePrice(block) == 90, "base price of the block " + FarmersExchangeAPI.getBasePrice(block));
+            helper.assertTrue(FarmersExchangeAPI.getSaturationMultiplier(block) == 1, "fresh market");
+            helper.assertTrue(Math.floor(unitPrice) == quote, "unit price " + unitPrice + ", quote " + quote);
+
+            bin.setItem(0, block.copy());
+            int before = bin.getProgressAvailable();
+            bin.sell(false);
+            int paidBlock = bin.getProgressAvailable() - before;
+            double volumeBlock = market.view(Items.BONE_MEAL).volume();
+            long mealAfterBlock = FarmersExchangeAPI.getSellPrice(new ItemStack(Items.BONE_MEAL, 9));
+
+            market.resetAll();
+            bin.setItem(0, new ItemStack(Items.BONE_MEAL, 9));
+            int beforePieces = bin.getProgressAvailable();
+            bin.sell(true);
+            int paidPieces = bin.getProgressAvailable() - beforePieces;
+
+            helper.assertTrue(paidBlock == quote, "block: paid " + paidBlock + ", quoted " + quote);
+            helper.assertTrue(paidBlock == paidPieces, "one block paid " + paidBlock + ", nine pieces " + paidPieces);
+            helper.assertTrue(volumeBlock == 9 && market.view(Items.BONE_MEAL).volume() == 9, "volume after the block " + volumeBlock);
+            helper.assertTrue(FarmersExchangeAPI.getSellPrice(new ItemStack(Items.BONE_MEAL, 9)) == mealAfterBlock,
+                    "bone meal after the block must be worth what it is after nine pieces");
+            helper.assertTrue(FarmersExchangeAPI.getSaturationMultiplier(block) == FarmersExchangeAPI.getSaturationMultiplier(new ItemStack(Items.BONE_MEAL)),
+                    "one market for both");
+            helper.assertTrue(FarmersExchangeAPI.getUnitSellPrice(block) < 90 * FarmersExchangeAPI.getSaturationMultiplier(block),
+                    "the next block pays the mean of its nine pieces");
+        } finally {
+            market.resetAll();
+        }
+        helper.succeed();
+    }
+
     @GameTest(templateNamespace = NAMESPACE, template = "market", batch = "bin_auto", timeoutTicks = 600)
     public static void hopperAndAutoSellPayTheSameAsTheQuote(GameTestHelper helper) {
         MarketManager market = MarketManager.get();

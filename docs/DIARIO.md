@@ -33,7 +33,7 @@ Non verificato:
 - Che l'ordine delle voci in una data map sia quello del file (test nella fase 2).
 - Niente è stato provato in gioco: in questa fase non c'è codice.
 
-Istanza `concept`: non toccata. Cartella del pack `farming-simulator`: solo letta.
+Istanza `concept`: non toccata. Cartella del pack (oggi `cropolis`): solo letta.
 Istanza `concept-dev`: solo letta (jar, config, script).
 
 ## 10 nov 2026 - fase 1: nucleo
@@ -752,7 +752,7 @@ versione resta 1.0.0.
 
 ## 25 nov 2026 - nuovo nome e preparazione della Beta
 
-Il pack lascerà il nome "Farming Simulator" (marchio); la mod diventa Farmers' Exchange.
+Il pack cambierà nome (quello di allora era un marchio; dal 6 dic 2026 si chiama Cropolis); la mod diventa Farmers' Exchange.
 Scelte dell'utente: mod id `farmers_exchange`, comando `/exchange`, oggetto KubeJS
 `FarmersExchange`, package `it.g4l1le07.farmersexchange`; canale Beta.
 
@@ -850,3 +850,73 @@ Domanda per Meadow in `ISSUE-LETSDO.md`. Let's Do non accetta issue di questo ti
 l'email, da inviare lui. Se la risposta è no si tolgono i due mixin di Meadow (log 5/5).
 - Email inviata dall'utente il 4 dic 2026 alle 20:51 da g4l1le07@gmail.com (firmata G4l1le07, senza nome e senza
   link al repository). In attesa di risposta.
+
+## 9 dic 2026 - campo `units` (1.1.0), nome Cropolis, pagina Modrinth
+
+Richiesta dal pack (oggi Cropolis, `note/CORREZIONI-DIC.md` punto 8): una cassa venduta deve
+rendere 9 volte il prezzo e pesare sul mercato come 9 pezzi (melone: 5).
+
+### Fatto
+- `SaturationEntry.units` (facoltativo, intero da 1 in su; letto come numero e controllato a
+  mano, perché `Codec.INT` trasformerebbe 1.5 in 1 senza dire niente).
+- `MarketState.sale(volume, carry, basePrice, units, count, params)`: ogni oggetto sono
+  `units` pezzi venduti uno dopo l'altro a `basePrice / units`. Con `units` 1 il conto è
+  quello di prima, bit per bit (`basePrice / 1`). Sopra `EXACT_PIECES` la formula chiusa
+  come prima.
+- `SaturationModel.meanMultiplier`: media dei prossimi `units` moltiplicatori, per il prezzo
+  del prossimo oggetto (`getUnitSellPrice`, `PriceInfo.unitPrice`, `/exchange market`).
+  Calo in percentuale e giorni di recupero restano quelli del mercato: una cassa su un
+  mercato intatto non mostra "-1%".
+- `MarketDirectory.units` (con cache) e avviso per `units` > 1 senza `group`.
+- `/exchange market <oggetto>`: riga "Each one counts as N pieces on the market" (en_us e
+  it_it).
+- Versione 1.1.0. Documenti: CHANGELOG, README, `KUBEJS.md` (sezione 8, rinomina segnata
+  come fatta, esempi `cropolis:`), `MODRINTH.md` nuovo, nota in testa a `PAGINA.md`. Tolto il
+  vecchio nome del pack da DIARIO e PIANO.
+- Controllo: codice, build e test non dipendono da id `farmingsim:` né dalla cartella
+  vecchia del pack (nessun percorso del pack nel repository).
+
+### Test
+- JUnit: 143, tutti verdi. Nuovi: una balla = 9 grano venduti insieme (da mercato vuoto, già
+  saturo e con resto), registrata nel mercato pesa 9, melone = 5 fette, `units` 1 non cambia
+  niente, stack di balle = 576 pezzi, prezzo base che non si divide per 9, 1000 balle oltre
+  `EXACT_PIECES`; `meanMultiplier`.
+- GameTest: 65, tutti verdi. Nuovi: blocco di farina d'ossa (`units` 9, gruppo della farina)
+  per incasso, volume, mercato dopo, stack; melone a 5 fette; `units` assente = 1; balla di
+  fieno con `units` senza gruppo (avviso nel log); valori sbagliati rifiutati dal codec (0,
+  -3, 1.5, testo, 1e12); vendita alla cassa vera; prezzi del client uguali al server.
+- Nei dati dei test la farina d'ossa al posto dell'alga essiccata: l'alga è un cibo e il
+  datapack "sellable foods" di Selling Bin (`#c:foods` con processore) le dava un altro
+  valore.
+
+### Prova in concept-dev
+Su una copia di New World ("Units test", spostata via a fine prova), jar 1.1.0 nella
+cartella `mods/` di concept-dev (il jar 1.0.0 tolto), due script temporanei
+(`zz_test_units.js` e `_client.js`, tolti) che riscrivono i dati del pack aggiungendo
+`farmersdelight:carrot_crate` (valore 900 = 9 carote da 100, gruppo `carrots`, `units` 9,
+stagioni della carota) e `minecraft:melon` (5 fette, `units` 5). Vendite alla cassa vera
+(`SellingBinBlockEntity.sell`), giocatore in creativa, inventario non toccato.
+- 1 cassa: 895; 9 carote insieme: 895; 9 carote una alla volta: 895. Ogni vendita uguale al
+  preventivo di `getSellPrice`.
+- Dopo la cassa e dopo le 9 carote lo stesso mercato: 98,855%, carota 99, 9 carote 885,
+  cassa 885 (`getUnitSellPrice` 885,283). `/exchange market minecraft:carrot` in tutti e due
+  i casi: "sold recently: 9".
+- 1 melone e 5 fette (fuori stagione, prezzo doppio): 997 e 997, stesso moltiplicatore.
+- Dopo 3 casse: server 0,967153 / 866,4017 / 64 casse 45634; client 0,9671533 (il
+  moltiplicatore viaggia come float) / 866,4017 / 45634. Tooltip della cassa "Sells for 9
+  each · in season · -3%", della carota "Sells for 1 each · in season · -3%".
+- `/exchange market farmersdelight:carrot_crate`: "Shared market: Carrots", "Each one counts
+  as 9 pieces on the market", "sold recently: 27".
+- Nessun "Could not read data map" e nessun avviso `units` nel log.
+
+### Note
+- Primo giro dello script da rifare: la cassa converte il valore in monete già dentro
+  `sell()`, quindi la differenza di `storedValue` non è l'incasso (ora valore rimasto più
+  monete prodotte); e negli script server `global.x = ...` dà errore ("'global' cannot be
+  assigned to in client or server scripts"). Gioco chiuso a mano (mondo copia) e rilanciato.
+- concept-dev resta con il jar 1.1.0 (le voci di oggi si comportano come con la 1.0.0); il
+  jar 1.0.0 è nella cartella temporanea della sessione.
+
+### Non verificato
+- Le righe con Shift a schermo per una cassa: da script si legge solo la riga senza Shift; il conto delle righe con Shift è quello dei GameTest.
+- Le casse vere del pack: il pack le renderà vendibili più avanti (40 blocchi).

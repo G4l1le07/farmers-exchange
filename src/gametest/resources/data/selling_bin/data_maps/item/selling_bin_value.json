@@ -15,6 +15,14 @@
     "minecraft:pumpkin": {
       "base_value": 1,
       "processors": []
+    },
+    "minecraft:bone_meal": {
+      "base_value": 10,
+      "processors": []
+    },
+    "minecraft:bone_block": {
+      "base_value": 90,
+      "processors": []
     }
   }
 }

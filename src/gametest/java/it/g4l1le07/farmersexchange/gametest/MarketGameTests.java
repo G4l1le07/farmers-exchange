@@ -1,10 +1,14 @@
 package it.g4l1le07.farmersexchange.gametest;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
 import it.g4l1le07.farmersexchange.FarmersExchange;
 import it.g4l1le07.farmersexchange.api.FarmersExchangeAPI;
 import it.g4l1le07.farmersexchange.config.FarmersExchangeConfig;
+import it.g4l1le07.farmersexchange.data.SaturationEntry;
 import it.g4l1le07.farmersexchange.market.MarketDirectory.Market;
 import it.g4l1le07.farmersexchange.market.MarketManager.MarketView;
 import it.g4l1le07.farmersexchange.market.MarketManager;
@@ -291,6 +295,79 @@ public final class MarketGameTests {
             helper.fail("command failed: " + e.getMessage());
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "market_units")
+    public static void aBlockCountsAsTheProductsItIsMadeOf(GameTestHelper helper) {
+        MarketManager market = MarketManager.get();
+        market.resetAll();
+        try {
+            // bone block: units 9, same group as bone meal; melon: units 5 with the slices
+            helper.assertTrue(market.units(Items.BONE_BLOCK) == 9 && market.units(Items.MELON) == 5, "units of the blocks");
+            helper.assertTrue(market.units(Items.BONE_MEAL) == 1 && market.units(Items.WHEAT) == 1 && market.units(Items.STICK) == 1,
+                    "no units in the entry, or no entry at all, is one piece");
+            helper.assertTrue(market.view(Items.BONE_BLOCK).market().equals(market.view(Items.BONE_MEAL).market()),
+                    "the block must sell on the market of what it is made of");
+            // units without a group: allowed (a warning in the log), the item is a market of its own
+            helper.assertTrue(market.units(Items.HAY_BLOCK) == 9 && !market.view(Items.HAY_BLOCK).market().isGroup(), "hay block");
+
+            // one block pays and weighs exactly like nine pieces sold together
+            ItemStack block = new ItemStack(Items.BONE_BLOCK);
+            long quotedBlock = market.quote(block, 90);
+            long paidBlock = FarmersExchangeAPI.recordSale(block, 90);
+            double volumeAfterBlock = market.view(Items.BONE_MEAL).volume();
+            long pieceAfterBlock = market.quote(new ItemStack(Items.BONE_MEAL), 10);
+            double multiplierAfterBlock = market.multiplier(Items.BONE_MEAL);
+            market.resetAll();
+            long paidPieces = FarmersExchangeAPI.recordSale(new ItemStack(Items.BONE_MEAL, 9), 10);
+            helper.assertTrue(paidBlock == quotedBlock, "block: paid " + paidBlock + ", quoted " + quotedBlock);
+            helper.assertTrue(paidBlock == paidPieces, "one block paid " + paidBlock + ", nine pieces " + paidPieces);
+            helper.assertTrue(paidBlock < 90, "a block is nine pieces sold one after the other: " + paidBlock);
+            helper.assertTrue(volumeAfterBlock == 9 && market.view(Items.BONE_MEAL).volume() == 9, "volume " + volumeAfterBlock);
+            helper.assertTrue(market.multiplier(Items.BONE_MEAL) == multiplierAfterBlock
+                            && market.multiplier(Items.BONE_BLOCK) == multiplierAfterBlock,
+                    "the market must be where nine pieces leave it");
+            helper.assertTrue(market.quote(new ItemStack(Items.BONE_MEAL), 10) == pieceAfterBlock, "a piece after the block");
+
+            // what the block pays next: the mean of the next nine pieces, a little below the market multiplier
+            double unit = market.unitMultiplier(Items.BONE_BLOCK);
+            helper.assertTrue(unit < market.multiplier(Items.BONE_BLOCK) && unit > 0.5, "block multiplier " + unit);
+            helper.assertTrue(market.unitMultiplier(Items.BONE_MEAL) == market.multiplier(Items.BONE_MEAL), "piece multiplier");
+
+            // a stack of blocks is nine stacks of pieces
+            long blocks = market.quote(new ItemStack(Items.BONE_BLOCK, 64), 90);
+            long pieces = market.quote(new ItemStack(Items.BONE_MEAL, 64 * 9), 10);
+            helper.assertTrue(blocks == pieces, "64 blocks " + blocks + ", 576 pieces " + pieces);
+
+            // a melon is five slices
+            market.resetAll();
+            long melon = FarmersExchangeAPI.recordSale(new ItemStack(Items.MELON, 3), 15);
+            double melonVolume = market.view(Items.MELON_SLICE).volume();
+            market.resetAll();
+            long slices = FarmersExchangeAPI.recordSale(new ItemStack(Items.MELON_SLICE, 15), 3);
+            helper.assertTrue(melon == slices && melonVolume == 15, "3 melons paid " + melon + " (volume " + melonVolume + "), 15 slices " + slices);
+        } finally {
+            market.resetAll();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "market_units_codec")
+    public static void unitsMustBeAWholeNumberOfOneOrMore(GameTestHelper helper) {
+        helper.assertTrue(parse("{}").result().orElseThrow().units().isEmpty()
+                && parse("{}").result().orElseThrow().unitsOrOne() == 1, "missing units");
+        helper.assertTrue(parse("{\"units\": 9}").result().orElseThrow().unitsOrOne() == 9, "units 9");
+        helper.assertTrue(parse("{\"units\": 5.0}").result().orElseThrow().unitsOrOne() == 5, "units 5.0 is a whole number");
+        helper.assertTrue(parse("{\"units\": 1}").result().orElseThrow().unitsOrOne() == 1, "units 1");
+        for (String wrong : new String[] {"0", "-3", "1.5", "\"nine\"", "1e12"}) {
+            DataResult<SaturationEntry> result = parse("{\"units\": " + wrong + "}");
+            helper.assertTrue(result.isError(), "units " + wrong + " must be refused, got " + result);
+        }
+        helper.succeed();
+    }
+
+    private static DataResult<SaturationEntry> parse(String json) {
+        return SaturationEntry.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(json));
     }
 
     private static void expectParams(GameTestHelper helper, Item item, double threshold, double min, double recoveryPerDay) {

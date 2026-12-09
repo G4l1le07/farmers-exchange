@@ -12,6 +12,35 @@ class SaturationModelTest {
     private static final SaturationParams PLAN = new SaturationParams(256, 0.5, 0.25);
     private static final double EPS = 1e-9;
 
+    // ------------------------------------------------------------------ units
+
+    @Test
+    void theMeanMultiplierOfOnePieceIsTheMultiplier() {
+        for (double volume : new double[] {0, 1, 100, 5000}) {
+            assertEquals(SaturationModel.multiplier(volume, PLAN), SaturationModel.meanMultiplier(volume, 1, PLAN));
+        }
+    }
+
+    @Test
+    void theMeanMultiplierAveragesTheNextPieces() {
+        double expected = 0;
+        for (int i = 0; i < 9; i++) {
+            expected += SaturationModel.multiplier(40 + i, PLAN);
+        }
+        assertEquals(expected / 9, SaturationModel.meanMultiplier(40, 9, PLAN), EPS);
+        // a bale sells its nine pieces one after the other: a little below the next piece alone
+        assertTrue(SaturationModel.meanMultiplier(40, 9, PLAN) < SaturationModel.multiplier(40, PLAN));
+        assertTrue(SaturationModel.meanMultiplier(40, 9, PLAN) > SaturationModel.multiplier(48, PLAN));
+    }
+
+    @Test
+    void theMeanMultiplierOfHugeUnitsUsesTheClosedForm() {
+        int units = MarketState.EXACT_PIECES + 1000;
+        assertEquals(SaturationModel.sum(10, units, PLAN) / units, SaturationModel.meanMultiplier(10, units, PLAN), EPS);
+        SaturationParams exempt = new SaturationParams(256, 1, 0.25);
+        assertEquals(1, SaturationModel.meanMultiplier(500, 9, exempt), EPS);
+    }
+
     // ------------------------------------------------------------------ parameters
 
     @Test

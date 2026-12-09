@@ -53,6 +53,7 @@
   "commands.farmers_exchange.market.list.more": "... and %s more",
   "commands.farmers_exchange.market.header": "Market of %s",
   "commands.farmers_exchange.market.group": "Shared market: %s",
+  "commands.farmers_exchange.market.units": "Each one counts as %s pieces on the market",
   "commands.farmers_exchange.market.base": "Base price: %s",
   "commands.farmers_exchange.market.season": "Season: %s",
   "commands.farmers_exchange.market.season.in": "Season: %s, in season",

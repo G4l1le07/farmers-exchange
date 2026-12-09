@@ -1,5 +1,10 @@
 # Pagina per Modrinth e CurseForge (bozza)
 
+> Dal 9 dic 2026 il testo per Modrinth è in `MODRINTH.md` (versione 1.1.0, crediti, nessun
+> link nel corpo). Questa bozza resta per CurseForge e per la versione italiana: va
+> aggiornata da `MODRINTH.md` prima di usarla. I link GitHub qui sotto contengono il vecchio
+> nome dell'account: non usarli in pubblico, vanno cambiati dopo il cambio di nome.
+
 Testo pronto da incollare: prima in inglese (il pubblico delle due piattaforme), poi la
 stessa descrizione in italiano. Le due piattaforme accettano Markdown; su CurseForge le
 tabelle vanno controllate nell'anteprima.
@@ -34,7 +39,7 @@ tabelle vanno controllate nell'anteprima.
 its price drops, piece by piece. Stop selling it and the price climbs back, day after
 day. One market per world, shared by every player.
 
-Made for a farming modpack, usable in any pack: prices and parameters come
+Made for the Cropolis modpack, usable in any pack: prices and parameters come
 from data packs, the mod ships none.
 
 ### Features
@@ -151,7 +156,7 @@ authors.
 prodotto e il suo prezzo scende, pezzo per pezzo. Smetti di venderlo e il prezzo risale,
 giorno dopo giorno. Un mercato per mondo, uguale per tutti i giocatori.
 
-Nata per un modpack agricolo, va bene in qualunque pack: prezzi e parametri
+Nata per il modpack Cropolis, va bene in qualunque pack: prezzi e parametri
 vengono dai datapack, la mod non ne contiene.
 
 ### Cosa fa

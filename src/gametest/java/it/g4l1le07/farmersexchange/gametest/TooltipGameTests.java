@@ -263,6 +263,48 @@ public final class TooltipGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "client_units")
+    public static void theClientPricesABlockLikeTheServer(GameTestHelper helper) {
+        MarketManager market = MarketManager.get();
+        market.resetAll();
+        try {
+            // bone block: units 9 on the market of bone meal (threshold 64, minimum 0.5)
+            FarmersExchangeAPI.recordSale(new ItemStack(Items.BONE_MEAL, 40), 10);
+            SyncedMarket.accept(true, market.syncSnapshot());
+            ClientMarket.invalidate();
+
+            helper.assertTrue(Math.abs(ClientMarket.unitMultiplier(Items.BONE_BLOCK) - market.unitMultiplier(Items.BONE_BLOCK)) < 1e-6,
+                    "block multiplier: client " + ClientMarket.unitMultiplier(Items.BONE_BLOCK) + ", server " + market.unitMultiplier(Items.BONE_BLOCK));
+            for (int count : new int[] {1, 7, 64}) {
+                ItemStack blocks = new ItemStack(Items.BONE_BLOCK, count);
+                long client = ClientMarket.quote(blocks, 90);
+                long real = market.quote(blocks, 90);
+                helper.assertTrue(Math.abs(client - real) <= 1, count + " blocks: client " + client + ", server " + real);
+            }
+
+            PriceInfo info = ClientMarket.priceInfo(new ItemStack(Items.BONE_BLOCK, 64), 90, FarmSeason.SPRING);
+            // the drop and the recovery are those of the market, the price is the one of the block
+            helper.assertTrue(Math.abs(info.multiplier() - market.multiplier(Items.BONE_MEAL)) < 1e-6, "market multiplier " + info.multiplier());
+            helper.assertTrue(Math.abs(info.unitPrice() - 90 * market.unitMultiplier(Items.BONE_BLOCK)) < 1e-3,
+                    "unit price " + info.unitPrice());
+            helper.assertTrue(info.unitPrice() < info.basePrice() * info.multiplier(), "a block pays a little less than nine times the next piece");
+            helper.assertTrue(info.stackPrice() == ClientMarket.quote(new ItemStack(Items.BONE_BLOCK, 64), 90), "stack price");
+
+            // a block on an untouched market: full market, no drop shown, the price of nine pieces sold together
+            market.resetAll();
+            SyncedMarket.accept(true, market.syncSnapshot());
+            ClientMarket.invalidate();
+            PriceInfo fresh = ClientMarket.priceInfo(new ItemStack(Items.BONE_BLOCK), 90, FarmSeason.SPRING);
+            helper.assertTrue(fresh.multiplier() == 1 && !fresh.saturated() && fresh.dropPercent() == 0, "untouched market");
+            helper.assertTrue(Math.floor(fresh.unitPrice()) == market.quote(new ItemStack(Items.BONE_BLOCK), 90),
+                    "fresh block: shown " + fresh.unitPrice() + ", paid " + market.quote(new ItemStack(Items.BONE_BLOCK), 90));
+        } finally {
+            SyncedMarket.clear();
+            market.resetAll();
+        }
+        helper.succeed();
+    }
+
     // ----------------------------------------------------------------------- helpers
 
     private static void expectSeasons(GameTestHelper helper, net.minecraft.world.item.Item item, FarmSeason... seasons) {

@@ -407,5 +407,89 @@ class MarketStateTest {
         assertEquals(new MarketState.Sale(0, 10, 0.5), MarketState.sale(10, 0.5, 0, 64, PLAN));
         assertEquals(new MarketState.Sale(0, 10, 0.5), MarketState.sale(10, 0.5, 25, 0, PLAN));
         assertEquals(new MarketState.Sale(64 * 25, 10, 0.5), MarketState.sale(10, 0.5, 25, 64, EXEMPT));
+        assertEquals(new MarketState.Sale(64 * 225, 10, 0.5), MarketState.sale(10, 0.5, 225, 9, 64, EXEMPT));
+    }
+
+    // ----------------------------------------------------------------------- units
+
+    @Test
+    void oneBaleSellsExactlyLikeNineWheatSoldTogether() {
+        // from a fresh market, from a busy one and with a carry left by an earlier sale
+        double[][] states = {{0, 0}, {37, 0.25}, {300, 0.9}};
+        for (int base : new int[] {1, 2, 25, 37}) {
+            for (double[] state : states) {
+                MarketState.Sale wheat = MarketState.sale(state[0], state[1], base, 9, FAST);
+                MarketState.Sale bale = MarketState.sale(state[0], state[1], 9 * base, 9, 1, FAST);
+                assertEquals(wheat, bale, "base " + base + ", volume " + state[0]);
+            }
+        }
+    }
+
+    @Test
+    void aBaleRecordedInTheMarketWeighsNinePieces() {
+        MarketState bales = new MarketState();
+        MarketState wheat = new MarketState();
+        for (int round = 0; round < 20; round++) {
+            assertEquals(wheat.sell("grain", 25, 9, FAST), bales.sellPiece("grain", 225, 9, FAST), "round " + round);
+            assertEquals(wheat.volume("grain"), bales.volume("grain"));
+            assertEquals(wheat.carry("grain"), bales.carry("grain"));
+            // after the bale a single piece is worth what it is after nine pieces
+            assertEquals(wheat.quote("grain", 25, 1, FAST), bales.quote("grain", 25, 1, FAST));
+        }
+        assertEquals(180, bales.volume("grain"));
+    }
+
+    @Test
+    void aMelonIsFiveSlices() {
+        MarketState melons = new MarketState();
+        MarketState slices = new MarketState();
+        for (int round = 0; round < 30; round++) {
+            assertEquals(slices.sell("melon", 3, 5, PLAN), melons.sellPiece("melon", 15, 5, PLAN));
+        }
+        assertEquals(150, melons.volume("melon"));
+        assertEquals(slices.carry("melon"), melons.carry("melon"));
+    }
+
+    @Test
+    void unitsOfOneChangeNothing() {
+        for (double volume : new double[] {0, 3, 999}) {
+            assertEquals(MarketState.sale(volume, 0.4, 37, 64, PLAN), MarketState.sale(volume, 0.4, 37, 1, 64, PLAN));
+        }
+        MarketState one = new MarketState();
+        MarketState plain = new MarketState();
+        assertEquals(plain.sell("x", 37, 64, PLAN), one.sell("x", 37, 1, 64, PLAN));
+        assertEquals(plain.volume("x"), one.volume("x"));
+        assertEquals(plain.carry("x"), one.carry("x"));
+    }
+
+    @Test
+    void aStackOfBalesIsAStackOfWheatNineTimesOver() {
+        MarketState.Sale bales = MarketState.sale(12, 0.3, 225, 9, 64, PLAN);
+        MarketState.Sale wheat = MarketState.sale(12, 0.3, 25, 576, PLAN);
+        assertEquals(wheat, bales);
+        assertEquals(12 + 576, bales.volume());
+    }
+
+    @Test
+    void aBaleWhoseValueIsNotNineTimesTheWheatStillCountsNinePieces() {
+        // a base price that does not divide: the bale pays 100 / 9 per piece, carry included
+        MarketState.Sale bale = MarketState.sale(0, 0, 100, 9, 1, FAST);
+        assertEquals(9, bale.volume());
+        double exact = 0;
+        for (int i = 0; i < 9; i++) {
+            exact += 100.0 / 9 * SaturationModel.multiplier(i, FAST);
+        }
+        assertEquals(Math.floor(exact), bale.paid());
+        assertEquals(exact - Math.floor(exact), bale.carry(), 1e-9);
+        assertTrue(bale.paid() <= 100);
+    }
+
+    @Test
+    void manyBalesBeyondTheExactPiecesStayConsistent() {
+        // 1000 bales are 9000 pieces: past EXACT_PIECES the rest is added up in closed form
+        MarketState.Sale bales = MarketState.sale(0, 0, 225, 9, 1000, PLAN);
+        MarketState.Sale wheat = MarketState.sale(0, 0, 25, 9000, PLAN);
+        assertEquals(wheat, bales);
+        assertEquals(9000, bales.volume());
     }
 }

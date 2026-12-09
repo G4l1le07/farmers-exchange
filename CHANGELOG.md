@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.0 - 9 dic 2026 (Beta)
+
+**Blocchi e casse che valgono più pezzi**
+- Campo nuovo `units` nella data map `farmers_exchange:saturation`: quanti pezzi del suo
+  mercato vale un oggetto (una cassa di carote: 9, un melone: 5 fette), intero da 1 in su,
+  1 se manca. Vendere N oggetti con `units: U` pesa sul mercato come N x U pezzi e paga come
+  quei pezzi venduti uno dopo l'altro al prezzo base dell'oggetto diviso U: una cassa rende
+  esattamente quanto 9 carote vendute insieme, e dopo la cassa la carota vale quanto dopo 9
+  carote.
+- Lo stesso conto nel tooltip, in `/exchange market` (riga nuova "Each one counts as 9 pieces
+  on the market") e nell'API: `getUnitSellPrice`, `getSellPrice`, `recordSale`.
+  `getSaturationMultiplier` resta lo stato del mercato, uguale per tutti gli oggetti del
+  gruppo.
+- Avviso nel log per una voce con `units` sopra 1 e senza `group` (avrebbe un mercato suo).
+  Un valore sbagliato (0, negativo, con la virgola, testo) è un errore: come per gli altri
+  campi, NeoForge scarta l'intero file della data map di quel datapack.
+- Le voci senza `units` funzionano come nella 1.0.0.
+
+**Documenti**
+- README e `KUBEJS.md` con il campo `units`, la nota corretta sulle voci sbagliate (si perde
+  il file intero, non la sola voce) e il nome del pack, Cropolis. Testo della pagina Modrinth
+  in `docs/MODRINTH.md` (non pubblicato).
+
 ## 1.0.0 - 25 nov 2026 (Beta)
 
 Prima versione pubblica di Farmers' Exchange, per Minecraft 1.21.1 e NeoForge 21.1.265 o

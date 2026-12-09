@@ -10,7 +10,8 @@ import org.jetbrains.annotations.Nullable;
  * What a product sells for right now, as shown to players. Plain data.
  *
  * @param basePrice  one piece before market saturation (season and age already included), price units
- * @param multiplier share of the base price the next piece gets
+ * @param multiplier share of the base price the next piece of the market gets: the state of the
+ *                   market, behind the drop in percent and the days to recover
  * @param season     whether the product is in season now
  * @param seasons    seasons in which the product grows, calendar order; empty when unknown
  * @param count      pieces in the stack being looked at
@@ -18,6 +19,9 @@ import org.jetbrains.annotations.Nullable;
  * @param daysTo95   in-game days until the market is back to 95%; 0 if it is, infinite if never
  * @param daysToFull in-game days until the market is back to the full price; infinite if never
  * @param age        age of the stack and its prices, null when its age does not matter or is unknown
+ * @param unitPrice  what the next piece pays: {@code basePrice * multiplier}, a little less for an
+ *                   item worth several pieces of its market (a hay bale, whose nine wheat sell
+ *                   one after the other)
  */
 public record PriceInfo(
         int basePrice,
@@ -28,9 +32,16 @@ public record PriceInfo(
         long stackPrice,
         double daysTo95,
         double daysToFull,
-        @Nullable AgeInfo age) {
+        @Nullable AgeInfo age,
+        double unitPrice) {
 
-    /** A product whose age does not matter. */
+    /** A single piece: it pays {@code basePrice * multiplier}. */
+    public PriceInfo(int basePrice, double multiplier, SeasonState season, List<FarmSeason> seasons, int count,
+                     long stackPrice, double daysTo95, double daysToFull, @Nullable AgeInfo age) {
+        this(basePrice, multiplier, season, seasons, count, stackPrice, daysTo95, daysToFull, age, basePrice * multiplier);
+    }
+
+    /** A single piece whose age does not matter. */
     public PriceInfo(int basePrice, double multiplier, SeasonState season, List<FarmSeason> seasons, int count,
                      long stackPrice, double daysTo95, double daysToFull) {
         this(basePrice, multiplier, season, seasons, count, stackPrice, daysTo95, daysToFull, null);
@@ -53,11 +64,6 @@ public record PriceInfo(
 
     public PriceInfo {
         seasons = List.copyOf(seasons);
-    }
-
-    /** What the next piece pays. */
-    public double unitPrice() {
-        return basePrice * multiplier;
     }
 
     /** True when the price is visibly below the full price (under 99.5%). */

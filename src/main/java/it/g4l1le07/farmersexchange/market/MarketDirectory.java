@@ -50,6 +50,7 @@ public final class MarketDirectory {
 
     private final Map<Item, Market> byItem = new IdentityHashMap<>();
     private final Map<String, Market> byKey = new HashMap<>();
+    private final Map<Item, Integer> unitsByItem = new IdentityHashMap<>();
     private final boolean reportProblems;
     private boolean built;
 
@@ -82,6 +83,15 @@ public final class MarketDirectory {
     }
 
     /**
+     * How many pieces of its market one item is worth: the {@code units} of its data map entry
+     * (a hay bale: 9 wheat), 1 when it has none.
+     */
+    public int units(Item item) {
+        ensureBuilt();
+        return unitsByItem.computeIfAbsent(item, MarketDirectory::readUnits);
+    }
+
+    /**
      * The market behind a saved key. A key nobody sells on any more (item removed, group
      * dissolved) gets the default parameters, so that it still recovers and disappears.
      */
@@ -111,11 +121,18 @@ public final class MarketDirectory {
         }
         byItem.clear();
         byKey.clear();
+        unitsByItem.clear();
 
         Map<String, List<Item>> groups = new TreeMap<>();
         for (Map.Entry<ResourceKey<Item>, SaturationEntry> entry : BuiltInRegistries.ITEM.getDataMap(FarmersExchangeDataMaps.SATURATION).entrySet()) {
             entry.getValue().group().ifPresent(group ->
                     groups.computeIfAbsent(group, name -> new ArrayList<>()).add(BuiltInRegistries.ITEM.get(entry.getKey())));
+            if (reportProblems && entry.getValue().unitsOrOne() > 1 && entry.getValue().group().isEmpty()) {
+                // Allowed, but almost surely a mistake: the item would not touch the price of what it is made of.
+                FarmersExchange.LOGGER.warn("Saturation entry of {}: units {} without a group. It sells on a market of its own,"
+                                + " so selling it does not lower the price of the product it is made of; give both the same group",
+                        entry.getKey().location(), entry.getValue().unitsOrOne());
+            }
         }
         groups.forEach((group, items) -> {
             items.sort(Comparator.comparing(item -> BuiltInRegistries.ITEM.getKey(item).toString()));
@@ -150,6 +167,11 @@ public final class MarketDirectory {
             }
         }
         return name;
+    }
+
+    private static int readUnits(Item item) {
+        SaturationEntry entry = BuiltInRegistries.ITEM.wrapAsHolder(item).getData(FarmersExchangeDataMaps.SATURATION);
+        return entry == null ? 1 : entry.unitsOrOne();
     }
 
     /** Data map entry of the item, completed with the config defaults and the global floor. */

@@ -51,6 +51,32 @@
     "minecraft:glow_berries": {
       "threshold": 50,
       "group": "odd_crops"
+    },
+    "minecraft:bone_meal": {
+      "threshold": 64,
+      "min": 0.5,
+      "recovery_per_day": 0.25,
+      "group": "bone",
+      "group_name": "Bone meal"
+    },
+    "minecraft:bone_block": {
+      "threshold": 64,
+      "min": 0.5,
+      "recovery_per_day": 0.25,
+      "group": "bone",
+      "units": 9
+    },
+    "minecraft:melon": {
+      "threshold": 77,
+      "recovery_per_day": 0.1,
+      "group": "melons",
+      "units": 5
+    },
+    "minecraft:melon_slice": {
+      "group": "melons"
+    },
+    "minecraft:hay_block": {
+      "units": 9
     }
   }
 }

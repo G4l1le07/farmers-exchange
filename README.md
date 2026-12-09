@@ -10,8 +10,8 @@ giocatori. La mod legge la stagione da Serene Seasons, mostra il prezzo vero nei
 tooltip, fa pagare a valore il mercato di Farming for Blockheads e può chiudere con una
 licenza alcuni suoi articoli.
 
-Nata per un modpack agricolo, funziona in qualunque pack: prezzi e parametri vengono dai
-datapack, la mod non ne contiene. Versione 1.0.0, canale Beta.
+Nata per il modpack Cropolis, funziona in qualunque pack: prezzi e parametri vengono dai
+datapack, la mod non ne contiene. Versione 1.1.0, canale Beta.
 
 Sorgenti: https://github.com/G4l1le07/farmers-exchange. Problemi e richieste: https://github.com/G4l1le07/farmers-exchange/issues.
 
@@ -103,7 +103,9 @@ Vengono mandate ai client che hanno la mod.
     "#c:crops": { "min": 0.4 },
     "minecraft:wheat": { "threshold": 384, "recovery_per_day": 0.25 },
     "farmersdelight:tomato": { "group": "pomodori" },
-    "farm_and_charm:tomato": { "group": "pomodori" }
+    "farm_and_charm:tomato": { "group": "pomodori" },
+    "minecraft:carrot": { "group": "carote" },
+    "farmersdelight:carrot_crate": { "group": "carote", "units": 9 }
   }
 }
 ```
@@ -114,10 +116,24 @@ Vengono mandate ai client che hanno la mod.
 | `min` | moltiplicatore minimo, da 0 a 1 | config `defaults.min` (0,5) |
 | `recovery_per_day` | quota del volume che sparisce ogni giorno, da 0 a 1 | config `defaults.recovery_per_day` (0,25) |
 | `group` | i prodotti con lo stesso gruppo dividono il mercato | un mercato per oggetto |
+| `group_name` | nome del mercato condiviso nel tooltip e nei comandi (testo o componente); basta su una voce | l'id del gruppo scritto per esteso |
+| `units` | quanti pezzi del suo mercato vale un oggetto (una cassa: 9 carote), intero da 1 in su | 1 |
 
 Le voci si uniscono campo per campo: un campo scritto per l'oggetto vince sullo stesso
 campo arrivato da un tag, ovunque stiano nei file. Nell'esempio il grano ha soglia 384 e
 minimo 0,4. Il moltiplicatore non scende mai sotto `global_min_multiplier` della config.
+
+**Blocchi e casse (`units`, dalla 1.1.0).** Vendere un oggetto con `units: 9` pesa sul
+mercato come 9 pezzi e paga come 9 pezzi venduti uno dopo l'altro al suo prezzo base diviso
+9: con il valore in Selling Bin pari a 9 carote, una cassa rende esattamente quanto 9 carote
+vendute insieme, e dopo la cassa la carota vale quanto dopo 9 carote. Il blocco va messo nel
+`group` del prodotto: senza, avrebbe un mercato suo (la mod lo accetta e lo scrive nel log).
+Il blocco ha bisogno anche della sua voce in `seasons`, uguale a quella del prodotto.
+
+**Voci sbagliate.** NeoForge legge ogni file di data map tutto insieme: una voce sbagliata
+(`units` 1.5, `min` 2, una stagione che non esiste) fa scartare **l'intero file di quel
+datapack**, con l'errore "Could not read data map of type ..." nel log. Vale per tutte le data
+map della mod.
 
 ### `seasons`: quando cresce un prodotto
 
@@ -248,7 +264,7 @@ FarmersExchange.getBasePrice('minecraft:wheat')              // un pezzo, senza 
 FarmersExchange.getSaturationMultiplier('minecraft:wheat')   // 1 = prezzo pieno
 FarmersExchange.getAgeYears(stack)                           // anni interi di un vino, -1 se non si sa
 FarmersExchange.getAgeMultiplier(stack)                      // quanto l'età moltiplica il prezzo base
-FarmersExchange.getUnitSellPrice('minecraft:wheat')          // il prossimo pezzo
+FarmersExchange.getUnitSellPrice('minecraft:wheat')          // il prossimo pezzo (un blocco con units: i suoi pezzi venduti insieme)
 FarmersExchange.getSellPrice('64x minecraft:wheat')          // tutto lo stack, pezzo per pezzo
 FarmersExchange.recordSale('16x minecraft:wheat')            // vendita fatta da uno script: registra e dice quanto paga
 FarmersExchange.recordSale('16x minecraft:wheat', 30)        // lo stesso, con un prezzo base scelto dallo script
@@ -328,7 +344,7 @@ Serve Java 21. Un comando:
 ./gradlew build
 ```
 
-Compila, esegue i test JUnit e produce `build/libs/farmers_exchange-neoforge-1.21.1-1.0.0.jar`.
+Compila, esegue i test JUnit e produce `build/libs/farmers_exchange-neoforge-1.21.1-1.1.0.jar`.
 La build è riproducibile: con gli stessi sorgenti il jar è identico byte per byte. Le
 versioni delle altre mod sono fissate in `gradle.properties` (Maven di Modrinth).
 

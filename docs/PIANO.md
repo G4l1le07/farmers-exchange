@@ -628,7 +628,7 @@ Se ti vanno tutte bene basta "ok al piano".
 
 ## 13. Revisione dopo la prova in gioco del 16 nov 2026 (proposta)
 
-Richiesta in 9 punti dopo la prova in gioco (screen in `farming-simulator/screens`, 16 nov):
+Richiesta in 9 punti dopo la prova in gioco (screen nella cartella `screens` del pack, 16 nov):
 solo inglese, prezzi interi, tooltip da rifare, stagione applicata dalla mod senza
 `/reload`, pagamento a valore nel mercato di FFB, licenze come articoli del mercato, tooltip
 della cassa di Selling Bin, due possibili bug, documenti. La mod resta 1.0.0 (non è
@@ -718,7 +718,7 @@ testi che oggi mostra il gioco sono già in inglese; README e documenti restano 
 - `/negozio cambia` non servirà più.
 
 **6. Licenze come articoli** (scelta sotto). Proposta consigliata, **voce di data map**:
-- il pack registra con KubeJS un oggetto per licenza (`farmingsim:license_farmer`, `farmingsim:license_mechanized`, `farmingsim:license_enterprise`), con la sua icona; gli stage hanno gli stessi nomi (`license_farmer`, ...);
+- il pack registra con KubeJS un oggetto per licenza (`cropolis:license_farmer`, `cropolis:license_mechanized`, `cropolis:license_enterprise`), con la sua icona; gli stage hanno gli stessi nomi (`license_farmer`, ...);
 - la data map `farmsim_core:license_grant` dice quale stage dà, e se ne richiede un altro prima (`requires`);
 - comprato al mercato: lo stage arriva subito (con l'API di KubeJS se c'è, così FTB Quests se ne accorge; altrimenti come tag) e l'oggetto sparisce;
 - se arriva in altro modo (premio di una quest), tasto destro per attivarlo;

@@ -111,6 +111,8 @@ public final class FarmersExchangeCommands {
         FarmSeason season = SeasonTracker.get().read(source.getServer().overworld()).season();
         int stackSize = stack.getMaxStackSize();
         long stackPrice = market.quote(stack.copyWithCount(stackSize), basePrice);
+        int units = market.units(item);
+        double unitPrice = basePrice * market.unitMultiplier(item);
 
         source.sendSuccess(() -> Component.translatable("commands.farmers_exchange.market.header", name)
                 .withStyle(ChatFormatting.GOLD), false);
@@ -118,12 +120,15 @@ public final class FarmersExchangeCommands {
             source.sendSuccess(() -> Component.translatable("commands.farmers_exchange.market.group",
                     MarketNames.of(view.market())), false);
         }
+        if (units > 1) {
+            source.sendSuccess(() -> Component.translatable("commands.farmers_exchange.market.units", format.whole(units)), false);
+        }
         source.sendSuccess(() -> Component.translatable("commands.farmers_exchange.market.base", format.price(basePrice)), false);
         source.sendSuccess(() -> seasonLine(item, season), false);
         source.sendSuccess(() -> Component.translatable("commands.farmers_exchange.market.saturation",
                 format.percent(view.multiplier()), format.whole(view.volume())), false);
         source.sendSuccess(() -> Component.translatable("commands.farmers_exchange.market.final",
-                format.price(basePrice * view.multiplier())), false);
+                format.price(unitPrice)), false);
         if (stackSize > 1) {
             source.sendSuccess(() -> Component.translatable("commands.farmers_exchange.market.stack",
                     stackSize, format.price(stackPrice)), false);

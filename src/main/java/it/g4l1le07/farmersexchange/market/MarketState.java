@@ -43,25 +43,39 @@ public final class MarketState {
      * single piece of arithmetic behind sales, quotes and the prices shown to players.
      */
     public static Sale sale(double volume, double carry, int basePrice, int count, SaturationParams params) {
+        return sale(volume, carry, basePrice, 1, count, params);
+    }
+
+    /**
+     * Sells {@code count} items worth {@code units} pieces of the market each (a hay bale: 9
+     * wheat). Each item is its {@code units} pieces sold one after the other at
+     * {@code basePrice / units}: one bale pays and weighs exactly like nine wheat sold together.
+     * With {@code units} 1 this is the sale of single pieces.
+     */
+    public static Sale sale(double volume, double carry, int basePrice, int units, int count, SaturationParams params) {
         if (basePrice <= 0 || count <= 0) {
             return new Sale(0, volume, carry);
         }
         if (params.exempt()) {
             return new Sale((long) basePrice * count, volume, carry);
         }
+        int perItem = Math.max(1, units);
+        // basePrice / 1 is basePrice exactly: single pieces keep the arithmetic they always had
+        double unitPrice = (double) basePrice / perItem;
+        long pieces = (long) count * perItem;
         long total = 0;
-        int exact = Math.min(count, EXACT_PIECES);
-        for (int i = 0; i < exact; i++) {
-            // base x multiplier < base + 1 even with the carry: a piece fits in an int
-            double value = basePrice * SaturationModel.multiplier(volume, params) + carry;
+        long exact = Math.min(pieces, EXACT_PIECES);
+        for (long i = 0; i < exact; i++) {
+            // unit price x multiplier < unit price + 1 even with the carry
+            double value = unitPrice * SaturationModel.multiplier(volume, params) + carry;
             double paid = Math.floor(value);
             carry = value - paid;
             volume += 1;
             total += (long) paid;
         }
-        int rest = count - exact;
+        long rest = pieces - exact;
         if (rest > 0) {
-            double value = basePrice * SaturationModel.sum(volume, rest, params) + carry;
+            double value = unitPrice * SaturationModel.sum(volume, rest, params) + carry;
             double paid = Math.floor(value);
             // at these magnitudes the fraction is lost in rounding: keep it in range
             carry = Math.clamp(value - paid, 0, Math.nextDown(1.0));
@@ -96,29 +110,45 @@ public final class MarketState {
         return SaturationModel.multiplier(volume(key), params);
     }
 
-    /**
-     * Sells one piece: returns what it pays and records the sale. A base price of 0 or less
-     * pays 0 and records nothing; an exempt market pays the base price and records nothing.
-     */
+    /** Sells one single piece, see {@link #sellPiece(String, int, int, SaturationParams)}. */
     public int sellPiece(String key, int basePrice, SaturationParams params) {
-        // One piece never pays more than its base price: the cast is safe.
-        return (int) trade(key, basePrice, 1, params, true);
-    }
-
-    /** Sells {@code count} pieces one by one: returns what they pay and records the sale. */
-    public long sell(String key, int basePrice, int count, SaturationParams params) {
-        return trade(key, basePrice, count, params, true);
+        return sellPiece(key, basePrice, 1, params);
     }
 
     /**
-     * What {@code count} pieces would pay if sold now, one by one. Changes nothing, and equals
-     * to the unit what {@link #sell} would pay.
+     * Sells one item worth {@code units} pieces of the market: returns what it pays and records
+     * the sale. A base price of 0 or less pays 0 and records nothing; an exempt market pays the
+     * base price and records nothing.
      */
-    public long quote(String key, int basePrice, int count, SaturationParams params) {
-        return trade(key, basePrice, count, params, false);
+    public int sellPiece(String key, int basePrice, int units, SaturationParams params) {
+        // One item never pays more than its base price: the cast is safe.
+        return (int) trade(key, basePrice, units, 1, params, true);
     }
 
-    private long trade(String key, int basePrice, int count, SaturationParams params, boolean record) {
+    /** Sells {@code count} single pieces, see {@link #sell(String, int, int, int, SaturationParams)}. */
+    public long sell(String key, int basePrice, int count, SaturationParams params) {
+        return sell(key, basePrice, 1, count, params);
+    }
+
+    /** Sells {@code count} items worth {@code units} pieces each, one by one: returns what they pay and records the sale. */
+    public long sell(String key, int basePrice, int units, int count, SaturationParams params) {
+        return trade(key, basePrice, units, count, params, true);
+    }
+
+    /** What {@code count} single pieces would pay, see {@link #quote(String, int, int, int, SaturationParams)}. */
+    public long quote(String key, int basePrice, int count, SaturationParams params) {
+        return quote(key, basePrice, 1, count, params);
+    }
+
+    /**
+     * What {@code count} items worth {@code units} pieces each would pay if sold now, one by
+     * one. Changes nothing, and equals to the unit what {@link #sell} would pay.
+     */
+    public long quote(String key, int basePrice, int units, int count, SaturationParams params) {
+        return trade(key, basePrice, units, count, params, false);
+    }
+
+    private long trade(String key, int basePrice, int units, int count, SaturationParams params, boolean record) {
         if (basePrice <= 0 || count <= 0) {
             return 0;
         }
@@ -126,7 +156,7 @@ public final class MarketState {
             return (long) basePrice * count;
         }
         Entry entry = entries.get(key);
-        Sale sale = sale(entry == null ? 0 : entry.volume, entry == null ? 0 : entry.carry, basePrice, count, params);
+        Sale sale = sale(entry == null ? 0 : entry.volume, entry == null ? 0 : entry.carry, basePrice, units, count, params);
         if (record) {
             if (entry == null) {
                 entry = new Entry();

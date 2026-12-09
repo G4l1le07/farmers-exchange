@@ -71,6 +71,8 @@ public final class MarketManager {
     /**
      * Sells one piece of the stack: returns what it pays and records the sale. With saturation
      * off, or before a world is running, the piece pays its base price and nothing is recorded.
+     * A piece worth several pieces of its market ({@code units} in the data map, a hay bale)
+     * pays and weighs like that many pieces sold together.
      */
     public int sellPiece(ItemStack stack, int basePrice) {
         MarketSavedData current = data;
@@ -81,7 +83,7 @@ public final class MarketManager {
         if (market.params().exempt()) {
             return basePrice;
         }
-        int paid = current.state.sellPiece(market.key(), basePrice, market.params());
+        int paid = current.state.sellPiece(market.key(), basePrice, directory.units(stack.getItem()), market.params());
         current.setDirty();
         touch(market);
         return paid;
@@ -100,7 +102,7 @@ public final class MarketManager {
         if (market.params().exempt()) {
             return (long) basePrice * stack.getCount();
         }
-        long paid = current.state.sell(market.key(), basePrice, stack.getCount(), market.params());
+        long paid = current.state.sell(market.key(), basePrice, directory.units(stack.getItem()), stack.getCount(), market.params());
         current.setDirty();
         touch(market);
         return paid;
@@ -116,10 +118,13 @@ public final class MarketManager {
             return (long) basePrice * stack.getCount();
         }
         Market market = directory.of(stack.getItem());
-        return current.state.quote(market.key(), basePrice, stack.getCount(), market.params());
+        return current.state.quote(market.key(), basePrice, directory.units(stack.getItem()), stack.getCount(), market.params());
     }
 
-    /** Share of the base price the next piece of the item would get. */
+    /**
+     * Share of the base price the next piece of the item's market would get: the state of the
+     * market, the same for every item that sells on it.
+     */
     public double multiplier(Item item) {
         MarketSavedData current = data;
         if (current == null || !FarmersExchangeConfig.saturationEnabled()) {
@@ -127,6 +132,25 @@ public final class MarketManager {
         }
         Market market = directory.of(item);
         return current.state.multiplier(market.key(), market.params());
+    }
+
+    /**
+     * Share of its base price the next piece of this item would get. The same as
+     * {@link #multiplier} for a single piece; for an item worth several pieces of its market
+     * (a hay bale) a little less, since those pieces sell one after the other.
+     */
+    public double unitMultiplier(Item item) {
+        MarketSavedData current = data;
+        if (current == null || !FarmersExchangeConfig.saturationEnabled()) {
+            return 1;
+        }
+        Market market = directory.of(item);
+        return SaturationModel.meanMultiplier(current.state.volume(market.key()), directory.units(item), market.params());
+    }
+
+    /** How many pieces of its market one piece of the item is worth (see {@link MarketDirectory#units}). */
+    public int units(Item item) {
+        return directory.units(item);
     }
 
     /** The market of an item, for display. */

@@ -40,9 +40,23 @@ public final class ClientMarket {
         return directory.of(item);
     }
 
-    /** Share of the base price the next piece gets, as last reported by the server. */
+    /**
+     * Share of the base price the next piece of the item's market gets, as last reported by the
+     * server: the state of the market, the same for every item that sells on it.
+     */
     public static double multiplier(Item item) {
         return FarmersExchangeConfig.saturationActive() ? SyncedMarket.multiplier(item) : 1;
+    }
+
+    /**
+     * Share of its base price the next piece of this item gets: {@link #multiplier} for a single
+     * piece, a little less for an item worth several pieces of its market (a hay bale).
+     */
+    public static synchronized double unitMultiplier(Item item) {
+        if (!FarmersExchangeConfig.saturationActive()) {
+            return 1;
+        }
+        return SaturationModel.meanMultiplier(volume(item), directory.units(item), directory.of(item).params());
     }
 
     /** Pieces weighing on the market of the item, worked out from its multiplier. */
@@ -59,8 +73,9 @@ public final class ClientMarket {
         if (!FarmersExchangeConfig.saturationActive()) {
             return (long) basePrice * stack.getCount();
         }
-        Market market = directory.of(stack.getItem());
-        return MarketState.sale(volume(stack.getItem()), 0, basePrice, stack.getCount(), market.params()).paid();
+        Item item = stack.getItem();
+        Market market = directory.of(item);
+        return MarketState.sale(volume(item), 0, basePrice, directory.units(item), stack.getCount(), market.params()).paid();
     }
 
     /**
@@ -83,6 +98,7 @@ public final class ClientMarket {
                 quote(stack, basePrice),
                 SaturationModel.daysUntil(volume, SaturationModel.ALMOST_FULL, params),
                 SaturationModel.daysUntil(volume, SaturationModel.FULL, params),
-                AgePricing.info(stack, AgePricing.currentLevel(), PriceSources.seasonalPrice(stack)));
+                AgePricing.info(stack, AgePricing.currentLevel(), PriceSources.seasonalPrice(stack)),
+                basePrice * unitMultiplier(item));
     }
 }

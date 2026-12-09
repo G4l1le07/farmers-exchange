@@ -123,8 +123,10 @@ public final class FarmersExchangeAPI {
     }
 
     /**
-     * How much of its base price the next piece of the item sells for: 1.0 is the full price,
-     * lower values mean the market is saturated. Reading it never changes the market.
+     * How much of its base price the next piece of the item's market sells for: 1.0 is the full
+     * price, lower values mean the market is saturated. Reading it never changes the market.
+     * The same for every item of a shared market, also for items worth several pieces of it
+     * ({@code units} in the saturation data map): what those pay is {@link #getUnitSellPrice}.
      */
     public static double getSaturationMultiplier(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -163,15 +165,25 @@ public final class FarmersExchangeAPI {
         return AgePricing.multiplier(stack, AgePricing.currentLevel());
     }
 
-    /** What the next piece sold would pay: base price times the saturation multiplier. */
+    /**
+     * What the next piece sold would pay: base price times the saturation multiplier. An item
+     * worth several pieces of its market ({@code units} in the saturation data map, a hay bale
+     * worth 9 wheat) pays like that many pieces sold together, so a little less.
+     */
     public static double getUnitSellPrice(ItemStack stack) {
-        return getBasePrice(stack) * getSaturationMultiplier(stack);
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        MarketManager market = MarketManager.get();
+        double multiplier = market.isOnServerThread() ? market.unitMultiplier(stack.getItem()) : ClientMarket.unitMultiplier(stack.getItem());
+        return getBasePrice(stack) * multiplier;
     }
 
     /**
      * What the whole stack would pay if sold now, piece by piece: the price drops while the
      * stack is sold, so this is less than the unit price times the count. On the server thread
-     * the result is exactly what a sale would pay; elsewhere it is within a unit of it.
+     * the result is exactly what a sale would pay; elsewhere it is within a unit of it. Items
+     * worth several pieces of their market count as that many pieces.
      */
     public static long getSellPrice(ItemStack stack) {
         int basePrice = getBasePrice(stack);

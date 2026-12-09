@@ -1,15 +1,16 @@
 # Cosa deve fare il pack (KubeJS)
 
 La mod non contiene prezzi, fasce né licenze: li prende dal pack, che li genera con KubeJS
-dalle sue tabelle. Qui c'è quello che il pack deve scrivere, file per file. I nomi dei file e
-gli id `farmingsim:*` sono quelli del pack al 25 nov 2026 (commit `384dd5f`).
+dalle sue tabelle. Qui c'è quello che il pack deve scrivere, file per file. Il pack è
+Cropolis (namespace `cropolis`, sorgenti in `modpacks/cropolis/`, nome in uso dal 6 dic 2026):
+nomi dei file e id `cropolis:*` sono quelli del pack al 9 dic 2026.
 
 Senza queste righe la mod funziona lo stesso: usa i valori di riserva della config del server
 (saturazione 256 / 0,5 / 0,25, fuori stagione ×1,5) e non mette lucchetti.
 
 | Sezione | Cosa | Stato nel pack |
 |---|---|---|
-| Rinomina | Da FarmSim Core a Farmers' Exchange | **da fare** |
+| Rinomina | Da FarmSim Core a Farmers' Exchange | fatto |
 | 1 | Saturazione, stagioni, licenze del mercato, età del vino | fatto |
 | 2 | Prezzi fissi in Selling Bin, moltiplicatore fuori stagione | fatto il 17 nov |
 | 3 | Nome dei mercati condivisi (`group_name`) | fatto il 17 nov |
@@ -17,17 +18,21 @@ Senza queste righe la mod funziona lo stesso: usa i valori di riserva della conf
 | 5 | Licenze come articoli del mercato | fatto il 17 nov |
 | 6 | Tè e caffè da bere | fatto il 17 nov |
 | 7 | Crescita fuori stagione da macchine e altre mod | niente da scrivere; nota per le mod nuove |
+| 8 | Blocchi e casse che valgono più pezzi (`units`, mod 1.1.0) | **da fare** quando le casse diventano vendibili |
 
 ## Rinomina (25 nov 2026): da FarmSim Core a Farmers' Exchange
 
-La mod non è mai stata pubblicata, quindi i nomi vecchi non funzionano più e basta: nessuna
+Fatta nel pack, che poi il 6 dic ha cambiato anche il suo nome e il suo namespace (oggi
+Cropolis, `cropolis:`): alla mod non è servito niente, gli id del pack stanno solo dentro i
+dati che gli script scrivono (`market_license`, `license_grant`). La mod non è mai stata
+pubblicata con il nome vecchio, quindi i nomi vecchi non funzionano più e basta: nessuna
 compatibilità.
 
 | | Prima | Adesso |
 |---|---|---|
 | Nome | FarmSim Core | Farmers' Exchange |
 | Mod id e namespace delle data map | `farmsim_core` | `farmers_exchange` |
-| Jar | `farmsim_core-neoforge-1.21.1-1.0.0.jar` | `farmers_exchange-neoforge-1.21.1-1.0.0.jar` |
+| Jar | `farmsim_core-neoforge-1.21.1-1.0.0.jar` | `farmers_exchange-neoforge-1.21.1-<versione>.jar` |
 | Comando | `/farmsim market`, `/farmsim season` | `/exchange market`, `/exchange season` |
 | Oggetto negli script | `FarmSim` | `FarmersExchange` |
 | Package Java | `it.g4l1le07.farmsim` | `it.g4l1le07.farmersexchange` |
@@ -36,66 +41,13 @@ compatibilità.
 | Salvataggio del mercato | `data/farmsim_core_market.dat` | `data/farmers_exchange_market.dat` |
 | Chiavi di traduzione | `farmsim_core.*` | `farmers_exchange.*` |
 
-Non cambiano: i campi delle data map, i nomi dei metodi (`getSeasonName()`, `getBasePrice()`,
-...), gli stage delle licenze (`license_farmer`, ...) e gli id `farmingsim:*` del pack.
-
-### Da cambiare: senza, qualcosa smette di funzionare
-
-| File del pack | Riga | Cosa cambia |
-|---|---|---|
-| cartella `mods/` | | togliere il jar vecchio **prima** di mettere il nuovo: insieme applicherebbero due volte saturazione e stagione |
-| `kubejs/server_scripts/fs_licenses.js` | 81 | `'farmsim_core:data_maps/item/market_license.json'` → `'farmers_exchange:data_maps/item/market_license.json'` |
-| | 83 | `'farmsim_core:data_maps/item/license_grant.json'` → `'farmers_exchange:data_maps/item/license_grant.json'` |
-| `kubejs/server_scripts/fs_market.js` | 247 | `'farmsim_core:data_maps/item/saturation.json'` → `'farmers_exchange:data_maps/item/saturation.json'` |
-| | 249 | `'farmsim_core:data_maps/item/seasons.json'` → `'farmers_exchange:data_maps/item/seasons.json'` |
-| | 251 | `'farmsim_core:data_maps/item/aging.json'` → `'farmers_exchange:data_maps/item/aging.json'` |
-| `kubejs/server_scripts/fs_contracts.js` | 260 | `FarmSim.isSeasonKnown()` → `FarmersExchange.isSeasonKnown()` |
-| | 261 | `FarmSim.getSeasonName()` → `FarmersExchange.getSeasonName()` |
-| `kubejs/server_scripts/fs_season.js` | 25 | `'it.g4l1le07.farmsim.api.event.FarmSeasonChangedEvent'` → `'it.g4l1le07.farmersexchange.api.event.FarmSeasonChangedEvent'` |
-| | 37 | `FarmSim.isSeasonKnown()` e `FarmSim.getSeasonName()` → `FarmersExchange....` |
-| | 38 | `FarmSim.isSeasonKnown()` e `FarmSim.getSubSeason()` → `FarmersExchange....` |
-
-### Da cambiare: testi che vede il giocatore
-
-| File del pack | Riga | Cosa cambia |
-|---|---|---|
-| `tools/build_quests.py` | 236 | `/farmsim market` → `/exchange market`, poi rigenerare il libro |
-| `quests/ftbquests/quests/lang/en_us.snbt` | 187 | esce dallo script qui sopra |
-| `kubejs/assets/farmingsim/lang/en_us.json` | 26 | `from FarmSim Core` → `from Farmers' Exchange` |
-
-### Da cambiare: strumenti, log e documenti
-
-| File del pack | Riga | Cosa cambia |
-|---|---|---|
-| `tools/check_english.py` | 76 | `'farmsim_core'` → `'farmers_exchange'` |
-| `kubejs/server_scripts/fs_licenses.js` | 84 | testo del log: `FarmSim Core` → `Farmers' Exchange` (la stringa è tra apici inversi, l'apostrofo non dà problemi) |
-| `kubejs/server_scripts/fs_market.js` | 252 | come sopra |
-| commenti | | `fs_licenses.js` 5, 8, 9, 14, 55; `fs_market.js` 6, 11, 27, 28, 151, 190, 193, 220, 234; `fs_season.js` 6, 7, 8, 15; `fs_shop.js` 22, 23, 106, 112; `fs_table.js` 42, 43, 137, 144, 235, 278; `startup_scripts/fs_blocks.js` 41, 42 |
-| `mods.md` | 38 | nome, jar e cartella dei sorgenti (`modpacks/farmers-exchange/`) |
-| `quests/PROPOSTA-QUEST.md` | 72 | `/farmsim market` → `/exchange market` |
-
-`CHANGELOG.md`, `PIANO-USCITA.md`, `note/`, `contratti/` e `archivio/` raccontano il passato:
-si possono lasciare.
-
-Sostituzioni pronte, nell'ordine (sui file di `kubejs/`, `tools/build_quests.py` e
-`tools/check_english.py`): `it.g4l1le07.farmsim.` → `it.g4l1le07.farmersexchange.`;
-`farmsim_core` → `farmers_exchange`; `FarmSim Core` → `Farmers' Exchange`; `FarmSim.` →
-`FarmersExchange.`; `/farmsim ` → `/exchange `; nei commenti `farmsim-core/` →
-`farmers-exchange/` (la cartella dei sorgenti ha cambiato nome il 26 nov). `farmingsim` (il
-namespace del pack) non si tocca. Attenzione in `build_quests.py`: il testo
-della riga 236 è tra apici semplici, ma `/exchange market` non ne contiene.
-
-### Nelle istanze e nei mondi già esistenti
-
-- Config: se qualcuno ha cambiato `config/farmsim_core-server.toml` o `-client.toml`, basta
+Nelle istanze e nei mondi creati prima della rinomina:
+- Config: se qualcuno aveva cambiato `config/farmsim_core-server.toml` o `-client.toml`, basta
   rinominare il file; altrimenti la mod crea quello nuovo con i valori di default. I file
   vecchi si possono cancellare.
 - Mondi: il mercato riparte a prezzo pieno (il salvataggio nuovo è vuoto). Licenze, monete e
   oggetti non dipendono dalla mod e restano. Alla prima apertura il log dice "farmsim_core
   (version 1.0.0 -> MISSING)": è il nome vecchio, non manca niente.
-- Se il pack cambia anche il suo namespace (`farmingsim:` → altro), la mod non ha bisogno di
-  niente: cambiano solo gli id che gli script scrivono dentro `market_license` e
-  `license_grant`.
 
 ## 1. Già nel pack
 
@@ -170,8 +122,12 @@ Note:
 - Un prodotto senza `out_of_season_multiplier` usa quello della config del server
   (`season.out_of_season_multiplier`, 1,5). Un prodotto senza voce in `seasons.json` non
   cambia mai prezzo.
-- Il moltiplicatore deve stare tra 0 (escluso) e 100: fuori da lì la voce viene scartata con
-  un errore nel log.
+- Il moltiplicatore deve stare tra 0 (escluso) e 100. Attenzione: un valore fuori da lì non
+  scarta solo quella voce. NeoForge legge ogni file di data map tutto insieme e, se una voce è
+  sbagliata, scarta **l'intero file di quel datapack** con un errore nel log ("Could not read
+  data map of type farmers_exchange:seasons ..."). Nel pack tutte le voci stanno in un solo file
+  generato da KubeJS: un numero sbagliato toglie le stagioni a tutti i prodotti. Vale per tutte
+  le data map della mod.
 - Il test `SellingBinGameTests.outOfSeasonTheBinPaysThePricesOfThePack` della mod vende alla
   cassa vera un pezzo di ognuna delle quattro fasce, di stagione e fuori stagione, e controlla
   prezzo pagato e riga del tooltip.
@@ -258,15 +214,15 @@ scattano gli eventi degli stage e FTB Quests se ne accorge.
 ```js
 StartupEvents.registry('item', event => {
   ;['farmer', 'mechanized', 'enterprise'].forEach(nome => {
-    event.create(`farmingsim:license_${nome}`)
-      .texture(`farmingsim:item/license_${nome}`)
+    event.create(`cropolis:license_${nome}`)
+      .texture(`cropolis:item/license_${nome}`)
       .maxStackSize(1)
   })
 })
 ```
 
-Nomi in `kubejs/assets/farmingsim/lang/en_us.json` (`"item.farmingsim.license_farmer":
-"Farmer License"`, ...), icone 16×16 in `kubejs/assets/farmingsim/textures/item/`. Gli oggetti
+Nomi in `kubejs/assets/cropolis/lang/en_us.json` (`"item.cropolis.license_farmer":
+"Farmer License"`, ...), icone 16×16 in `kubejs/assets/cropolis/textures/item/`. Gli oggetti
 nuovi richiedono il riavvio del gioco, non basta `/reload`.
 
 ### 5b. `kubejs/server_scripts/fs_licenses.js`, oggetto, prezzo, licenza richiesta
@@ -275,9 +231,9 @@ In `FS_LICENZE` (6 crown, 20 crown, 10 sun, confermati il 17 nov):
 
 ```js
 const FS_LICENZE = {
-  farmer: { stage: 'license_farmer', nome: 'farmingsim.license.farmer', item: 'farmingsim:license_farmer', prezzo: 3072 },
-  mechanized: { stage: 'license_mechanized', nome: 'farmingsim.license.mechanized', item: 'farmingsim:license_mechanized', prezzo: 10240, richiede: 'farmer' },
-  enterprise: { stage: 'license_enterprise', nome: 'farmingsim.license.enterprise', item: 'farmingsim:license_enterprise', prezzo: 40960, richiede: 'mechanized' }
+  farmer: { stage: 'license_farmer', nome: 'cropolis.license.farmer', item: 'cropolis:license_farmer', prezzo: 3072 },
+  mechanized: { stage: 'license_mechanized', nome: 'cropolis.license.mechanized', item: 'cropolis:license_mechanized', prezzo: 10240, richiede: 'farmer' },
+  enterprise: { stage: 'license_enterprise', nome: 'cropolis.license.enterprise', item: 'cropolis:license_enterprise', prezzo: 40960, richiede: 'mechanized' }
 }
 ```
 
@@ -365,6 +321,64 @@ serra). Se cresce, la mod chiama la crescita da sola: va aggiunto un aggancio in
 Exchange (o tolta la mod). Se usa la farina d'ossa normale (come dispenser e deployer) è già
 coperta.
 
+## 8. Blocchi e casse che valgono più pezzi: campo `units` (mod 1.1.0, 9 dic 2026)
+
+Specifica nel pack: `note/CORREZIONI-DIC.md`, punto 8. Dalla 1.1.0 una voce della data map
+`saturation` può dire quanti pezzi del suo mercato vale un oggetto:
+
+```json
+"farmersdelight:carrot_crate": { "group": "carrots", "units": 9 }
+```
+
+- `units`: intero da 1 in su; senza, 1 (le voci di oggi non cambiano).
+- Vendere N oggetti con `units: U` pesa sul mercato come N x U pezzi, e paga come quei pezzi
+  venduti uno dopo l'altro al prezzo base dell'oggetto diviso U. Con il valore in Selling Bin
+  pari a 9 volte quello della carota, **una cassa paga esattamente come 9 carote vendute
+  insieme** (stessi arrotondamenti) e dopo la cassa la carota vale quanto dopo 9 carote.
+- Lo stesso conto vale nel tooltip, in `/exchange market` (riga in più "Each one counts as 9
+  pieces on the market") e nell'API: `getUnitSellPrice` della cassa è la media dei prossimi 9
+  pezzi, quindi un po' meno di 9 volte il prezzo della carota quando il mercato è già sceso.
+  `getSaturationMultiplier` resta lo stato del mercato, uguale per carota e cassa.
+- La cassa deve stare **nel gruppo del prodotto**: senza `group` avrebbe un mercato tutto suo e
+  non abbasserebbe il prezzo della carota. La mod lo accetta ma lo scrive nel log (WARN
+  "Saturation entry of ...: units 9 without a group").
+- `units` sbagliato (0, -3, 1.5, testo): NeoForge scarta tutto il file della data map, come
+  per gli altri campi (sezione 2, note). Nel pack vorrebbe dire nessuna saturazione per
+  nessun prodotto: dopo ogni modifica controllare che nel log non ci sia "Could not read data
+  map of type farmers_exchange:saturation".
+
+Cosa deve fare il pack quando rende vendibili i 40 blocchi della tabella del punto 8, per
+ogni blocco (esempio; i nomi `FS_BLOCCHI`, `blocco`, `prodotto`, `unita` sono da scegliere):
+
+```js
+// fs_market.js, fsGeneraMercato(): valore in Selling Bin = unita x il valore del prodotto
+FS_BLOCCHI.forEach(b => {
+  valori.values[b.blocco] = { base_value: valori.values[b.prodotto].base_value * b.unita, processors: [] }
+})
+
+// fsGeneraSaturazione(): stessi parametri e stesso gruppo del prodotto, piu' units
+FS_BLOCCHI.forEach(b => {
+  let p = mappa.values[b.prodotto]
+  if (!p.group) { p.group = ...; p.group_name = ... }   // il prodotto entra in un gruppo, se non c'e' gia'
+  mappa.values[b.blocco] = { threshold: p.threshold, min: p.min, recovery_per_day: p.recovery_per_day, group: p.group, units: b.unita }
+})
+
+// fsGeneraStagioniProdotti(): la stessa voce del prodotto (stesse stagioni, stesso moltiplicatore)
+FS_BLOCCHI.forEach(b => { mappa.values[b.blocco] = mappa.values[b.prodotto] })
+```
+
+Note:
+- Il melone vale 5 fette (`units: 5`), non 9: il valore in Selling Bin è 5 volte la fetta.
+- Un prodotto che oggi ha un mercato tutto suo (chiave = id dell'oggetto) e riceve un `group`
+  passa al mercato del gruppo (chiave `@gruppo`): nei mondi esistenti la sua saturazione
+  riparte una volta da zero. Va scritto nel changelog del pack.
+- I parametri di un gruppo vengono dalla prima voce del gruppo; se le voci hanno parametri
+  diversi la mod lo scrive nel log. Copiare quelli del prodotto evita l'avviso.
+- Le stagioni non sono legate al gruppo: senza la voce in `seasons`, fuori stagione la cassa
+  pagherebbe come di stagione mentre la carota vale di più.
+- Prova fatta il 9 dic in concept-dev (copia del mondo, script temporaneo con
+  `farmersdelight:carrot_crate` e `minecraft:melon`): vedi `docs/DIARIO.md` della mod.
+
 ## Usare la mod dagli script
 
 In ogni script esiste `FarmersExchange` (senza `Java.loadClass`):
@@ -377,7 +391,7 @@ FarmersExchange.getSeasonMultiplier('minecraft:wheat')       // 1 di stagione, f
 FarmersExchange.getSaturationMultiplier('minecraft:wheat')   // 1 = prezzo pieno
 FarmersExchange.getAgeYears(stack)                           // anni interi di un vino, -1 se non si sa
 FarmersExchange.getAgeMultiplier(stack)                      // quanto l'eta' moltiplica il prezzo base
-FarmersExchange.getUnitSellPrice('minecraft:wheat')          // prossimo pezzo
+FarmersExchange.getUnitSellPrice('minecraft:wheat')          // prossimo pezzo (una cassa: i suoi 9 pezzi venduti insieme)
 FarmersExchange.getSellPrice('64x minecraft:wheat')          // tutto lo stack, pezzo per pezzo
 FarmersExchange.recordSale('16x minecraft:wheat')            // vendita fatta da uno script: registra e dice quanto paga
 FarmersExchange.recordSale('16x minecraft:wheat', 30)        // lo stesso, con un prezzo base scelto dallo script

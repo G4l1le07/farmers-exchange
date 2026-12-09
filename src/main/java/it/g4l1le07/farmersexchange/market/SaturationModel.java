@@ -40,6 +40,25 @@ public final class SaturationModel {
     }
 
     /**
+     * Share of its base price an item worth {@code units} pieces of the market gets (a hay bale
+     * worth 9 wheat): the average of the multipliers of the next {@code units} pieces, which
+     * it sells one after the other. Equals {@link #multiplier} for a single piece.
+     */
+    public static double meanMultiplier(double volume, int units, SaturationParams params) {
+        if (units <= 1) {
+            return multiplier(volume, params);
+        }
+        if (units > MarketState.EXACT_PIECES) {
+            return sum(volume, units, params) / units;
+        }
+        double total = 0;
+        for (int i = 0; i < units; i++) {
+            total += multiplier(volume + i, params);
+        }
+        return total / units;
+    }
+
+    /**
      * About {@code multiplier(volume) + multiplier(volume + 1) + ...}, {@code count} terms, in
      * closed form: the integral of the curve over the width of each piece. Very close where the
      * curve is almost flat, that is from a few hundred pieces on; the market only uses it beyond
