@@ -55,8 +55,9 @@ tecnici fatti durante lo sviluppo.
 - [x] Build pulita (`clean build --no-build-cache`) dalla storia riscritta: JUnit 143/143.
   Stesso jar, bit per bit, della build del 9 dic usata in concept-dev.
 - [x] GameTest 65/65; prova del campo `units` in concept-dev (`docs/DIARIO.md`, 9 dic).
-- [x] Release `v1.1.0` preparata su GitHub come **bozza** (pre-release, tag `v1.1.0` creato
-  alla pubblicazione su `main`), con il jar allegato e il testo qui sotto.
+- [x] Release `v1.1.0` preparata su GitHub come **bozza** (pre-release; il tag `v1.1.0` nasce
+  alla pubblicazione, sul commit `c972708`), con il jar allegato e il testo qui sotto. La bozza
+  non si vede da fuori (pagina della release: 404 da anonimo).
 - [ ] Pubblicare la bozza (dopo i permessi, scadenza 18 dic 2026).
 
 Jar `farmers_exchange-neoforge-1.21.1-1.1.0.jar`:
