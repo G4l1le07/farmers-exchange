@@ -1,8 +1,12 @@
 # Domanda all'autore di Farming for Blockheads
 
 **Inviata il 28 nov 2026:** https://github.com/TwelveIterations/FarmingForBlockheads/issues/267
-(account G4l1le07, modello "Request a Feature", etichetta "Feature"). In attesa di
-risposta.
+(account dell'utente, oggi G4l1le07, modello "Request a Feature", etichetta "Feature"). In
+attesa di risposta.
+
+Il 10 dic 2026 l'account ha cambiato nome: qui sotto i link sono già quelli nuovi, mentre
+nell'issue inviata sono ancora quelli vecchi (GitHub li reindirizza; si possono correggere
+modificando l'issue).
 
 Finché non arriva un sì, la mod non si pubblica (vedi [RILASCIO.md](RILASCIO.md)).
 

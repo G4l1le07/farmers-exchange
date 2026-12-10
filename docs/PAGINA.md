@@ -2,8 +2,8 @@
 
 > Dal 9 dic 2026 il testo per Modrinth è in `MODRINTH.md` (versione 1.1.0, crediti, nessun
 > link nel corpo). Questa bozza resta per CurseForge e per la versione italiana: va
-> aggiornata da `MODRINTH.md` prima di usarla. I link GitHub qui sotto contengono il vecchio
-> nome dell'account: non usarli in pubblico, vanno cambiati dopo il cambio di nome.
+> aggiornata da `MODRINTH.md` prima di usarla. Link GitHub con il nome nuovo dell'account
+> (G4l1le07, dal 10 dic 2026).
 
 Testo pronto da incollare: prima in inglese (il pubblico delle due piattaforme), poi la
 stessa descrizione in italiano. Le due piattaforme accettano Markdown; su CurseForge le

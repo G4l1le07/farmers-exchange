@@ -4,9 +4,8 @@ Testo inglese pronto da incollare su Modrinth per la 1.1.0. Non pubblicare prima
 (scadenza 18 dic 2026). Firma: G4l1le07, senza nome e cognome.
 
 Il corpo della pagina non contiene link: sorgenti e segnalazioni vanno nei campi "Source" e
-"Issues" del progetto, **solo dopo** il cambio di nome dell'account GitHub (oggi l'indirizzo
-contiene il nome vero). Con l'account rinominato saranno
-`https://github.com/G4l1le07/farmers-exchange` e `.../issues`.
+"Issues" del progetto: `https://github.com/G4l1le07/farmers-exchange` e
+`https://github.com/G4l1le07/farmers-exchange/issues` (account rinominato il 10 dic 2026).
 
 Dipendenze verificate il 9 dic 2026 nel `neoforge.mods.toml` del jar 1.1.0; autori presi dal
 `neoforge.mods.toml` dei jar in concept-dev. Gli slug Modrinth sono quelli usati in

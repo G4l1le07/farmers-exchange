@@ -777,7 +777,7 @@ Scelte dell'utente: mod id `farmers_exchange`, comando `/exchange`, oggetto Kube
 
 ## 28 nov 2026 - domanda a BlayTheNinth inviata
 
-Issue aperta dall'account G4l1le07:
+Issue aperta dall'account dell'utente (oggi G4l1le07):
 https://github.com/TwelveIterations/FarmingForBlockheads/issues/267
 
 ### Fatto
