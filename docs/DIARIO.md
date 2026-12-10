@@ -709,13 +709,13 @@ versione resta 1.0.0.
   client, evento dello stage).
 
 ### Fatto (un commit per passo)
-1. `5988ba4`: solo inglese nel jar, prezzi e percentuali interi, `group_name`, comandi.
-2. `a00f2e8`, `15491dc`: due stili del prezzo provati con screen veri, scelto NUMBER;
+1. `b2761f4`: solo inglese nel jar, prezzi e percentuali interi, `group_name`, comandi.
+2. `286496c`, `6479c8f`: due stili del prezzo provati con screen veri, scelto NUMBER;
    "Full price" tolto quando sembra uguale; riga "Age" di Vinery e righe vuote tolte;
    riga "Stored" della cassa; prezzo delle offerte FFB come valore.
-3. `1f1c1a3`: moltiplicatore fuori stagione applicato dalla mod, senza `/reload`.
-4. `13fdebc`: mercato pagato a valore, resto, banca di Numismatics con interruttore.
-5. `bf37525`: licenze come articoli (`license_grant`), tasto destro, "Already owned".
+3. `6f8ed1a`: moltiplicatore fuori stagione applicato dalla mod, senza `/reload`.
+4. `e02b602`: mercato pagato a valore, resto, banca di Numismatics con interruttore.
+5. `0922067`: licenze come articoli (`license_grant`), tasto destro, "Already owned".
 6. Documenti (`KUBEJS.md` riscritto con i nomi inglesi dei file del pack, README, PAGINA,
    CHANGELOG, TEST), prova completa in concept-dev, revisione.
 
@@ -920,3 +920,30 @@ stagioni della carota) e `minecraft:melon` (5 fette, `units` 5). Vendite alla ca
 ### Non verificato
 - Le righe con Shift a schermo per una cassa: da script si legge solo la riga senza Shift; il conto delle righe con Shift è quello dei GameTest.
 - Le casse vere del pack: il pack le renderà vendibili più avanti (40 blocchi).
+
+## 10 dic 2026 - account G4l1le07, storia riscritta, release su GitHub
+
+L'utente ha rinominato l'account GitHub in G4l1le07 (il nome vecchio conteneva il suo nome
+vero).
+
+### Fatto
+- Remote `https://github.com/G4l1le07/farmers-exchange.git`; identità del repo e globale
+  `G4l1le07 <264252521+G4l1le07@users.noreply.github.com>`; link dei documenti aggiornati.
+- Storia riscritta con `git filter-branch` (git-filter-repo non installato): nome vecchio
+  tolto da autori, committer, messaggi e file di tutti i 42 commit; tag `v1.0.0` rifatto con
+  la stessa data. Prima una prova su una copia, poi le stesse verifiche sul repo: zero
+  occorrenze, date uguali, file dell'ultimo commit identici, in ogni commit cambiate solo le
+  righe con il nome. Backup della storia vecchia e mappa vecchi → nuovi hash in
+  `modpacks/backup/` (fuori dal repo). Push forzato di `main` e del tag.
+- Hash nuovi in questo diario (sezione del 21 nov). Nel pack restano due hash vecchi:
+  `mods.md` (`dd5e85b` → `f1bf006`) e `note/diario-test.md` (`8ade5e6` → `7d14ffc`).
+- Modrinth: le sue regole (sezione 6) vietano progetti fatti in prevalenza con l'AI, quindi la
+  mod si distribuisce con le release di GitHub. README: "Developed with AI assistance."
+  Release `v1.1.0` preparata come bozza, con il jar e il testo di `RILASCIO.md`; il .mrpack
+  del pack scaricherà il jar da lì.
+
+### Note
+- La build pulita dalla storia nuova dà lo stesso jar della build del 9 dic (SHA-256
+  `58664efb…`), quello già in concept-dev.
+- Su GitHub i commit vecchi possono restare raggiungibili per hash finché GitHub non li
+  pulisce; l'issue #267 di FFB ha ancora i link vecchi (reindirizzati).

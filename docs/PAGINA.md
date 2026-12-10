@@ -1,6 +1,8 @@
 # Pagina per Modrinth e CurseForge (bozza)
 
-> Dal 9 dic 2026 il testo per Modrinth è in `MODRINTH.md` (versione 1.1.0, crediti, nessun
+> Dal 10 dic 2026 la mod non va su Modrinth (regole, sezione 6: niente progetti fatti in
+> prevalenza con l'AI): si distribuisce con le release di GitHub. Prima di CurseForge
+> controllare le sue regole. Dal 9 dic 2026 il testo inglese è in `MODRINTH.md` (versione 1.1.0, crediti, nessun
 > link nel corpo). Questa bozza resta per CurseForge e per la versione italiana: va
 > aggiornata da `MODRINTH.md` prima di usarla. Link GitHub con il nome nuovo dell'account
 > (G4l1le07, dal 10 dic 2026).

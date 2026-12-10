@@ -1,5 +1,10 @@
 # Pagina Modrinth di Farmers' Exchange (bozza, NON pubblicata)
 
+> **Non si usa su Modrinth (10 dic 2026).** Le regole di Modrinth (sezione 6) vietano di
+> pubblicare progetti fatti in prevalenza con l'AI, e Farmers' Exchange lo è. La mod si
+> distribuisce con le release di GitHub (vedi `RILASCIO.md`); il testo inglese qui sotto resta
+> come descrizione riutilizzabile (README in inglese, note delle release).
+
 Testo inglese pronto da incollare su Modrinth per la 1.1.0. Non pubblicare prima dei permessi
 (scadenza 18 dic 2026). Firma: G4l1le07, senza nome e cognome.
 

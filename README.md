@@ -13,7 +13,10 @@ licenza alcuni suoi articoli.
 Nata per il modpack Cropolis, funziona in qualunque pack: prezzi e parametri vengono dai
 datapack, la mod non ne contiene. Versione 1.1.0, canale Beta.
 
+Developed with AI assistance.
+
 Sorgenti: https://github.com/G4l1le07/farmers-exchange. Problemi e richieste: https://github.com/G4l1le07/farmers-exchange/issues.
+Il jar si scarica dalle release di GitHub: https://github.com/G4l1le07/farmers-exchange/releases (la mod non è su Modrinth).
 
 ![Tooltip con Shift: prezzo, stagione, calo del mercato](docs/immagini/tooltip-vino-shift.png)
 
@@ -386,7 +389,7 @@ con la mod:
 - [docs/KUBEJS.md](docs/KUBEJS.md): le righe di KubeJS del pack per cui è nata la mod.
 - [docs/ISSUE-FFB.md](docs/ISSUE-FFB.md): domanda all'autore di Farming for Blockheads (inviata, issue #267).
 - [docs/RILASCIO.md](docs/RILASCIO.md): checklist di rilascio; [docs/TEST.md](docs/TEST.md): prove.
-- [docs/PAGINA.md](docs/PAGINA.md): descrizione per Modrinth e CurseForge.
+- [docs/PAGINA.md](docs/PAGINA.md), [docs/MODRINTH.md](docs/MODRINTH.md): descrizioni della mod (non usate su Modrinth, vedi RILASCIO).
 - [docs/RICERCA.md](docs/RICERCA.md), [docs/PIANO.md](docs/PIANO.md),
   [docs/DIARIO.md](docs/DIARIO.md): ricerca, piano e diario dello sviluppo.
 

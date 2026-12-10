@@ -20,8 +20,12 @@
 
 **Documenti**
 - README e `KUBEJS.md` con il campo `units`, la nota corretta sulle voci sbagliate (si perde
-  il file intero, non la sola voce) e il nome del pack, Cropolis. Testo della pagina Modrinth
-  in `docs/MODRINTH.md` (non pubblicato).
+  il file intero, non la sola voce) e il nome del pack, Cropolis. README: "Developed with AI
+  assistance."
+
+**Distribuzione**
+- Prima versione pubblicata, come release di GitHub (`v1.1.0`, jar allegato): la mod non va
+  su Modrinth, le cui regole (sezione 6) non ammettono progetti fatti in prevalenza con l'AI.
 
 ## 1.0.0 - 25 nov 2026 (Beta)
 
