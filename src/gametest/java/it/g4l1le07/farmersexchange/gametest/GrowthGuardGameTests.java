@@ -143,7 +143,7 @@ public final class GrowthGuardGameTests {
     }
 
     /** Serene Seasons' out_of_season_crop_behavior for the running game (not written to the file). */
-    private static void setBehavior(int behavior) {
+    static void setBehavior(int behavior) {
         try {
             Class<?> config = Class.forName("sereneseasons.init.ModConfig");
             Object fertility = config.getField("fertility").get(null);

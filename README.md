@@ -11,7 +11,7 @@ tooltip, fa pagare a valore il mercato di Farming for Blockheads e può chiudere
 licenza alcuni suoi articoli.
 
 Nata per il modpack Cropolis, funziona in qualunque pack: prezzi e parametri vengono dai
-datapack, la mod non ne contiene. Versione 1.1.0, canale Beta.
+datapack, la mod non ne contiene. Versione 1.1.2, canale Beta.
 
 Developed with AI assistance.
 
@@ -35,6 +35,10 @@ Il jar si scarica dalle release di GitHub: https://github.com/G4l1le07/farmers-e
   stagione (`out_of_season_crop_behavior = 1`), non le fanno crescere nemmeno dispenser,
   deployer, concimi, annaffiatoi, terricci e irrigatori di altre mod (elenco in "Agganci ad
   altre mod"). Stessa regola di Serene Seasons: serra e colture senza tag come prima.
+  Fuori dall'Overworld (Nether, End e altre dimensioni senza stagioni, dove Serene Seasons fa
+  crescere tutto tutto l'anno) una coltura con un tag di stagione segue il calendario
+  dell'Overworld, anche con i tick casuali; sotto il Greenhouse Glass cresce sempre, la verruca
+  del Nether (di tutto l'anno) e il chorus (senza tag) come prima. Dalla 1.1.2.
 - **Tooltip.** Sotto il nome di ogni oggetto vendibile una riga: prezzo al pezzo (un
   numero intero con l'icona della moneta), "di stagione" o "fuori stagione" (o l'età del
   vino), calo del mercato. Con Shift al massimo tre righe: prezzo pieno e quando il
@@ -294,7 +298,7 @@ Da Java: `it.g4l1le07.farmersexchange.api.FarmersExchangeAPI` (stessi metodi) e 
 
 ## Agganci ad altre mod
 
-La mod usa tredici mixin, ognuno su un solo punto. Sei cambiano Selling Bin e Farming for
+La mod usa quattordici mixin, ognuno su un solo punto. Sei cambiano Selling Bin e Farming for
 Blockheads:
 
 - wd's Selling Bin, `SellingBinBlockEntity.sell`: la scrittura del valore incassato,
@@ -327,6 +331,12 @@ dall'evento `BonemealEvent` di NeoForge, rifiutato fuori stagione. All'avvio del
 log dice quanti di questi sette agganci sono attivi, ad esempio "Out-of-season growth
 guard: 7/7 hooks active"; quelli delle mod non installate non contano come errore.
 
+L'ultimo è su Minecraft, non su un'altra mod: `BlockStateBase.randomTick`, il tick casuale di
+ogni blocco (dalla 1.1.2). Fuori dall'Overworld, nelle dimensioni senza stagioni, salta il tick
+di una coltura con tag di stagione che non è di stagione nel calendario dell'Overworld; nel
+resto del mondo non fa niente, ci pensa Serene Seasons. Il log lo dice all'avvio: "Seasons
+outside the Overworld: follow the Overworld calendar".
+
 Prima di applicarli la mod controlla che quel punto sia come se lo aspetta. Se una
 versione nuova di quelle mod lo cambia, il mixin resta fuori e il gioco parte: errore o
 avviso chiaro nel log. Nel frattempo gli oggetti si vendono al prezzo base, gli articoli
@@ -349,7 +359,7 @@ Serve Java 21. Un comando:
 ./gradlew build
 ```
 
-Compila, esegue i test JUnit e produce `build/libs/farmers_exchange-neoforge-1.21.1-1.1.0.jar`.
+Compila, esegue i test JUnit e produce `build/libs/farmers_exchange-neoforge-1.21.1-1.1.2.jar`.
 La build è riproducibile: con gli stessi sorgenti il jar è identico byte per byte. Le
 versioni delle altre mod sono fissate in `gradle.properties` (Maven di Modrinth).
 

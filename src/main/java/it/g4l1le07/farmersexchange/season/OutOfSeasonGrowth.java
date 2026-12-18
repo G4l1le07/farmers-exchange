@@ -30,6 +30,12 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  *
  * The rule is the one of Serene Seasons ({@link SereneSeasonsFertility}): crops in season, under
  * greenhouse glass, or without a season tag grow as before.
+ *
+ * <p>Outside the Overworld, in dimensions without seasons (the Nether, the End), Serene Seasons
+ * lets every crop grow all year. There a crop with a season tag follows the calendar of the
+ * Overworld instead, also on its random ticks ({@code mixin.SeasonalRandomTickMixin}, see
+ * {@link #mayGrowOnRandomTick}); greenhouse glass still works, year-round crops (nether wart) and
+ * plants without a season tag (chorus) grow as before.
  */
 public final class OutOfSeasonGrowth {
     /** Serene Seasons' "Can't grow": the only setting this guard follows. */
@@ -76,6 +82,20 @@ public final class OutOfSeasonGrowth {
         return !SereneSeasonsFertility.outOfSeason(level, pos, state);
     }
 
+    /**
+     * False when a random tick must be skipped: a crop with a season tag, in a dimension that
+     * follows the Overworld calendar, out of season there and not under greenhouse glass. In the
+     * Overworld and in dimensions with seasons Serene Seasons handles random ticks itself.
+     * Called for every random tick, so the cheap checks come first.
+     */
+    public static boolean mayGrowOnRandomTick(Level level, BlockPos pos, BlockState state) {
+        if (level.dimension() == Level.OVERWORLD || !SereneSeasonsFertility.isSeasonalCrop(state)
+                || !SereneSeasonsFertility.followsOverworldCalendar(level)) {
+            return true;
+        }
+        return mayGrow(level, pos, state);
+    }
+
     /** Vanilla bone meal: refused like Serene Seasons refuses it to a player. */
     private static void onBonemeal(BonemealEvent event) {
         if (event.isValidBonemealTarget() && !mayGrow(event.getLevel(), event.getPos(), event.getState())) {
@@ -118,6 +138,12 @@ public final class OutOfSeasonGrowth {
             FarmersExchange.LOGGER.warn("Out-of-season growth guard: {}", hooks);
         } else {
             FarmersExchange.LOGGER.info("Out-of-season growth guard: {} (follows Serene Seasons out_of_season_crop_behavior = 1)", hooks);
+        }
+        if (problem == null && FarmersExchangeConfig.outOfSeasonGrowthGuard() && SereneSeasonsFertility.behavior() == CANT_GROW) {
+            FarmersExchange.LOGGER.info("Seasons outside the Overworld: follow the Overworld calendar"
+                    + " (crops with a season tag, in dimensions without seasons; greenhouse glass still works)");
+        } else {
+            FarmersExchange.LOGGER.info("Seasons outside the Overworld: not enforced (needs the growth guard on and Serene Seasons out_of_season_crop_behavior = 1)");
         }
     }
 }

@@ -321,6 +321,21 @@ Serene Seasons sono di primavera e autunno:
 - primavera: cresce; estate con vetro sopra: cresce; erba corta (senza tag) in estate: cresce;
 - estate con behavior 0 o con la regola spenta in config: cresce.
 
+### Integrazione fuori dall'Overworld (`OtherDimensionGrowthGameTests`, 1.1.2, 18 dic 2026)
+Carote nel Nether e nell'End (dimensioni senza stagioni), in un chunk forzato lontano dallo
+spawn, su farmland con una glowstone accanto (la luce serve, i controlli partono dopo 40 tick);
+stagione dell'Overworld con `/season set`, behavior 1; 300 tick casuali chiamati a mano, seme fisso:
+- Nether, primavera: crescono coi tick casuali; estate: ferme coi tick casuali, farina d'ossa
+  rifiutata e non consumata; estate sotto vetro: crescono coi tick e con la farina;
+- verruca su sabbia delle anime in estate: cresce (è di tutto l'anno nei tag di default);
+- End, estate: ferme (tick e farina); autunno: crescono.
+
+Il log dice "Seasons outside the Overworld: follow the Overworld calendar" solo con behavior 1:
+visto una volta mettendo 1 in `run/config/sereneseasons/fertility.toml`, poi rimesso a 0.
+
+Risultati 1.1.2: JUnit 143/143; GameTest 72/72 con tutte le mod, 69/69 senza Vinery, 43/43
+senza le facoltative.
+
 Risultati: JUnit 133/133; GameTest 61/61 con tutte le mod, 58/58 senza Vinery, 33/33 senza
 le facoltative (lì il log dice 0/7 agganci, "mod not installed").
 

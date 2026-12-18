@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.1.2 - 18 dic 2026 (Beta, non pubblicata)
+
+**Stagioni anche fuori dall'Overworld**
+- Serene Seasons ha le stagioni solo nelle dimensioni di `whitelisted_dimensions` (di default
+  l'Overworld): altrove considera fertile ogni coltura, tutto l'anno. Quindi nel Nether e
+  nell'End le colture crescevano sempre, anche con farina d'ossa, dispenser e macchine, perché
+  la protezione della mod usa la stessa regola.
+- Ora, con la protezione accesa e `out_of_season_crop_behavior = 1`, fuori dall'Overworld
+  (in una dimensione senza stagioni) una coltura con un tag di stagione cresce solo se è di
+  stagione secondo il calendario dell'Overworld, oppure sotto il Greenhouse Glass. Vale per i
+  tick casuali (mixin nuovo `SeasonalRandomTickMixin`, su Minecraft) e per tutta la protezione
+  già esistente (farina d'ossa, dispenser, deployer, agganci alle altre mod).
+- Le colture di tutto l'anno (la verruca del Nether, nei tag di default) e le piante senza
+  tag (il chorus) crescono come prima. Le dimensioni con stagioni proprie restano a Serene
+  Seasons.
+- Log all'avvio: "Seasons outside the Overworld: follow the Overworld calendar", oppure "not
+  enforced" quando la protezione non è attiva.
+
+**Prove**
+- GameTest nuovi `OtherDimensionGrowthGameTests` (7): Nether in stagione cresce con i tick
+  casuali, fuori stagione no (tick casuali e farina d'ossa), sotto vetro sì, verruca invariata;
+  End fuori stagione no, in stagione sì.
+- JUnit 143/143; GameTest 72/72 con tutte le mod, 69/69 senza Vinery, 43/43 senza le
+  facoltative. Non provata in concept-dev.
+
 ## 1.1.0 - 9 dic 2026 (Beta)
 
 **Blocchi e casse che valgono più pezzi**

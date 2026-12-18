@@ -9,6 +9,7 @@
     "farmandcharm.FertilizedSoilBlockMixin",
     "farmandcharm.FertilizerItemMixin",
     "farmersdelight.RichSoilBlockMixin",
+    "SeasonalRandomTickMixin",
     "ffb.FarmingForBlockheadsMixin",
     "ffb.MarketMenuClickMixin",
     "ffb.MarketMenuMixin",

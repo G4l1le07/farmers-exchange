@@ -947,3 +947,28 @@ vero).
   `58664efb…`), quello già in concept-dev.
 - Su GitHub i commit vecchi possono restare raggiungibili per hash finché GitHub non li
   pulisce; l'issue #267 di FFB ha ancora i link vecchi (reindirizzati).
+
+## 18 dic 2026 - permessi chiariti, release 1.1.0, stagioni fuori dall'Overworld (1.1.2)
+
+### Permessi e release
+- Let's Do: sì per Meadow (email dell'11 dic, condizione già rispettata). FFB: nell'issue #267
+  l'autore non approva ma non si oppone. Si usa la 1.1.0 di `main`; il ramo `senza-permessi`
+  resta, solo in locale.
+- Release v1.1.0 pubblicata su GitHub (pre-release, tag su `c972708`, jar SHA-1 `95f2e0a7…`):
+  il jar si scarica da anonimo.
+
+### Scappatoia nel Nether e nell'End
+- Trovata dall'utente: Serene Seasons ha le stagioni solo nelle dimensioni di
+  `whitelisted_dimensions`, e `ModFertility.isCropFertile` dà fertile ogni coltura altrove.
+  Letto nel bytecode di 10.1.0.9: il controllo della dimensione viene prima delle stagioni.
+  Anche il loro mixin sul tick casuale (`MixinBlockStateBase`) passa da lì, quindi nel Nether
+  non ferma niente.
+- La verruca del Nether è nel tag `year_round_crops` (quindi in tutti e quattro i tag di
+  stagione): con la regola nuova cresce sempre. Il chorus non ha tag.
+- Fix nella 1.1.2 (la 1.1.0 era già pubblicata): `SereneSeasonsFertility.outOfSeason` usa il
+  calendario dell'Overworld nelle dimensioni senza stagioni; mixin nuovo sul tick casuale di
+  `BlockStateBase`; riga nel log all'avvio. 7 GameTest nuovi, tutti passano.
+
+### Non verificato
+- Prova nel pack (concept-dev): non fatta, serve il permesso.
+- Il ramo `senza-permessi` non ha questo fix.
