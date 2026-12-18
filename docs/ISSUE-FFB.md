@@ -1,14 +1,18 @@
 # Domanda all'autore di Farming for Blockheads
 
 **Inviata il 28 nov 2026:** https://github.com/TwelveIterations/FarmingForBlockheads/issues/267
-(account dell'utente, oggi G4l1le07, modello "Request a Feature", etichetta "Feature"). In
-attesa di risposta.
+(account dell'utente, oggi G4l1le07, modello "Request a Feature", etichetta "Feature").
+
+**Esito (4 dic 2026, risposta nell'issue #267):** l'autore non dà la sua approvazione, ma non
+si oppone. Decisione del 18 dic 2026: si pubblica la 1.1.0 con i mixin su FFB, dal ramo `main`.
+README e note di rilascio dicono che Farmers' Exchange non è affiliata a Farming for Blockheads
+e che i problemi vanno segnalati qui, non a loro.
 
 Il 10 dic 2026 l'account ha cambiato nome: qui sotto i link sono già quelli nuovi, mentre
 nell'issue inviata sono ancora quelli vecchi (GitHub li reindirizza; si possono correggere
 modificando l'issue).
 
-Finché non arriva un sì, la mod non si pubblica (vedi [RILASCIO.md](RILASCIO.md)).
+Fino al 18 dic 2026 la mod non si pubblicava senza una risposta (vedi [RILASCIO.md](RILASCIO.md)).
 
 ## Prima dell'invio (28 nov 2026)
 

@@ -1,7 +1,12 @@
 # Domanda agli autori di Let's Do (Meadow, Farm & Charm)
 
 **Email inviata il 4 dic 2026 alle 20:51 a hello@lets-do.ch** (dall'utente, dall'indirizzo
-g4l1le07@gmail.com, firmata G4l1le07). In attesa di risposta. Non è una issue: il repository delle
+g4l1le07@gmail.com, firmata G4l1le07).
+
+**Esito: sì per Meadow** (Let's Do team, by email, 11 Dec 2026). Condizione: Meadow resta
+necessaria per quella funzione. È già così: i due agganci sull'annaffiatoio si applicano solo
+se Meadow è installata e la mod non contiene niente di Meadow. Decisione del 18 dic 2026: si
+pubblica la 1.1.0 dal ramo `main`. Non è una issue: il repository delle
 issue di Let's Do (https://github.com/Let-s-Do-Collection/Let-s-Do-Collection/issues/new/choose)
 ha solo i modelli "Bug Report" e "Suggestion", manda le domande sul Discord e indica
 quell'email "for anything else". Controllo del 4 dic 2026: nessuna issue che chieda permessi

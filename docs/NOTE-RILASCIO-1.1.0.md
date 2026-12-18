@@ -1,16 +1,17 @@
-# Note di rilascio v1.1.0 (bozza, non pubblicate)
+# Note di rilascio v1.1.0
 
-Per la release `v1.1.0` su GitHub, ramo `main`, se arrivano i permessi di FFB e Meadow.
+Per la release `v1.1.0` su GitHub, ramo `main` (scelta del 18 dic 2026, dopo le risposte di FFB e Let's Do).
 Titolo: **Farmers' Exchange 1.1.0 (Beta)**. Il testo da incollare è nel blocco qui sotto.
 
 Il link a Cropolis (https://modrinth.com/modpack/cropolis) funziona solo dopo
-l'approvazione della pagina su Modrinth. La bozza già su GitHub
-ha ancora il testo vecchio (quello di `RILASCIO.md`).
+l'approvazione della pagina su Modrinth. Testo messo nella release e pubblicato il 18 dic 2026.
 
 ```markdown
 The seasonal market of the Cropolis modpack, for Minecraft 1.21.1 and NeoForge. If you play Cropolis, you already have it: there is nothing to install.
 
 Developed with AI assistance.
+
+Farmers' Exchange is not affiliated with, endorsed or supported by Farming for Blockheads or Let's Do. Please report any issue here, not to them.
 
 Cropolis on Modrinth: https://modrinth.com/modpack/cropolis
 

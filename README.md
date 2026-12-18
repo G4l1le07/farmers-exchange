@@ -15,6 +15,8 @@ datapack, la mod non ne contiene. Versione 1.1.0, canale Beta.
 
 Developed with AI assistance.
 
+Farmers' Exchange is not affiliated with, endorsed or supported by Farming for Blockheads or Let's Do. Please report any issue here, not to them.
+
 Sorgenti: https://github.com/G4l1le07/farmers-exchange. Problemi e richieste: https://github.com/G4l1le07/farmers-exchange/issues.
 Il jar si scarica dalle release di GitHub: https://github.com/G4l1le07/farmers-exchange/releases (la mod non è su Modrinth).
 
