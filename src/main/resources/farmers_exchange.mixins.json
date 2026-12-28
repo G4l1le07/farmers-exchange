@@ -25,6 +25,7 @@
     "numismatics.BankMenuMixin",
     "sellingbin.CurrencyMixin",
     "sellingbin.SellingBinBlockEntityMixin",
+    "sellingbin.SellingBinBlockMixin",
     "sliceanddice.FertilizerActionMixin"
   ],
   "client": [],

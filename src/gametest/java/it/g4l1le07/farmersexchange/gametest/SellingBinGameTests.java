@@ -24,12 +24,16 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
@@ -344,6 +348,31 @@ public final class SellingBinGameTests {
     private static void expectPrice(GameTestHelper helper, double units, String expected) {
         String shown = PriceFormat.PLAYERS.price(units).getString();
         helper.assertTrue(shown.equals(expected), units + " units: " + shown);
+    }
+
+    @GameTest(templateNamespace = NAMESPACE, template = "market", batch = "bin_click_saved")
+    public static void itemsAddedWithARightClickAreSaved(GameTestHelper helper) {
+        SellingBinBlockEntity bin = placeBin(helper);
+        bin.setItem(0, new ItemStack(Items.WHEAT, 10));
+        ServerPlayer player = TestPlayers.join(helper);
+        try {
+            for (BlockPos half : List.of(BIN, BIN.east())) {
+                int before = bin.getItem(0).getCount();
+                BlockPos pos = helper.absolutePos(half);
+                ItemStack wheat = new ItemStack(Items.WHEAT, 5);
+                player.setItemInHand(InteractionHand.MAIN_HAND, wheat);
+                // the items are in the centre block, whichever half is clicked
+                LevelChunk chunk = helper.getLevel().getChunkAt(helper.absolutePos(BIN));
+                chunk.setUnsaved(false);
+                helper.getBlockState(half).useItemOn(wheat, helper.getLevel(), player, InteractionHand.MAIN_HAND,
+                        new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+                helper.assertTrue(bin.getItem(0).getCount() == before + 5, "in the bin: " + bin.getItem(0));
+                helper.assertTrue(chunk.isUnsaved(), "the chunk of the bin will not be saved after a click on " + half);
+            }
+        } finally {
+            TestPlayers.remove(player);
+        }
+        helper.succeed();
     }
 
     private static SellingBinBlockEntity placeBin(GameTestHelper helper) {

@@ -4,6 +4,7 @@ import com.wdiscute.sellingbin.bin.Currency;
 import com.wdiscute.sellingbin.bin.SellingBinBlockEntity;
 import it.g4l1le07.farmersexchange.FarmersExchange;
 import it.g4l1le07.farmersexchange.bootstrap.HookStatus;
+import it.g4l1le07.farmersexchange.compat.HookCheck;
 import it.g4l1le07.farmersexchange.price.CurrencyUnit;
 import it.g4l1le07.farmersexchange.price.PriceSources;
 import java.util.List;
@@ -31,6 +32,9 @@ public final class SellingBinCompat {
         PriceSources.register(Currency::calculateValueFromSingleStack);
         PriceSources.setCoins(SellingBinCompat::coins);
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, event -> checkSellHook());
+        HookCheck.atServerStart(MOD_ID, "com.wdiscute.sellingbin.bin.SellingBinBlock", HookStatus.SELLING_BIN_CLICK,
+                "Selling Bin: items added with a right click are saved",
+                "Items added to the Selling Bin with a right click may not be saved until Farmers' Exchange supports this version.");
         FarmersExchange.LOGGER.info("wd's Selling Bin found: using its sell values as base prices");
     }
 

@@ -79,6 +79,11 @@ public final class FarmersExchangeMixinPlugin implements IMixinConfigPlugin {
                 "quickMoveStack", "(Lnet/minecraft/world/entity/player/Player;I)Lnet/minecraft/world/item/ItemStack;",
                 "net/minecraft/world/inventory/Slot", "remove", "(I)Lnet/minecraft/world/item/ItemStack;",
                 "farmersexchange$takeOnlyWhatMoved"));
+        hooks.put("sellingbin.SellingBinBlockMixin", new ReturnValueHook(
+                HookStatus.SELLING_BIN_CLICK,
+                "useItemOn", "(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/ItemInteractionResult;",
+                List.of(),
+                "farmersexchange$saveAddedItems"));
         hooks.put("ffb.MarketBasketSlotMixin", new OverrideHook(
                 HookStatus.FFB_BASKET,
                 "net/minecraft/world/inventory/Slot",
