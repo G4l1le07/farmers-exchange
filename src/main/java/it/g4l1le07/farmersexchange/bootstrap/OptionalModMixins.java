@@ -16,7 +16,8 @@ final class OptionalModMixins {
             "meadow", "meadow",
             "farmersdelight", "farmersdelight",
             "sliceanddice", "sliceanddice",
-            "inventoryessentials", "inventoryessentials");
+            "inventoryessentials", "inventoryessentials",
+            "numismatics", "numismatics");
 
     private OptionalModMixins() {
     }

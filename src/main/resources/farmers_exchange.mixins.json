@@ -17,6 +17,7 @@
     "inventoryessentials.ServerInventoryTransfersMixin",
     "meadow.WateringCanAreaMixin",
     "meadow.WateringCanCropMixin",
+    "numismatics.BankMenuMixin",
     "sellingbin.CurrencyMixin",
     "sellingbin.SellingBinBlockEntityMixin",
     "sliceanddice.FertilizerActionMixin"

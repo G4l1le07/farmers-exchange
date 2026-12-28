@@ -1,6 +1,8 @@
 package it.g4l1le07.farmersexchange.compat.numismatics;
 
 import it.g4l1le07.farmersexchange.FarmersExchange;
+import it.g4l1le07.farmersexchange.bootstrap.HookStatus;
+import it.g4l1le07.farmersexchange.compat.HookCheck;
 import it.g4l1le07.farmersexchange.compat.ffb.MarketBank;
 import it.g4l1le07.farmersexchange.price.CurrencyUnit;
 import it.g4l1le07.farmersexchange.price.PriceSources;
@@ -61,6 +63,13 @@ public final class NumismaticsBank implements MarketBank {
             FarmersExchange.LOGGER.error("Could not reach the bank of Numismatics: the market takes only coins", e);
             return null;
         }
+    }
+
+    /** Says at the server start whether a Shift+click on the Bank Terminal takes only the coins it gives (BankMenuMixin). */
+    public static void checkWithdrawals() {
+        HookCheck.atServerStart(MOD_ID, "dev.ithundxr.createnumismatics.content.bank.BankMenu", HookStatus.BANK_WITHDRAWAL,
+                "Bank Terminal of Numismatics: Shift+click takes from the account only the coins that fit in the inventory",
+                "Shift+click on the Bank Terminal with a nearly full inventory loses coins until Farmers' Exchange supports this version.");
     }
 
     @Override

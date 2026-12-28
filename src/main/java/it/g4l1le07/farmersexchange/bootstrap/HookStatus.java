@@ -24,6 +24,9 @@ public final class HookStatus {
     /** The single item transfer (Ctrl+click) of Inventory Essentials, on the server. */
     public static final String SINGLE_TRANSFER = "inventoryessentials.single_transfer";
 
+    /** Shift+click on the coins of the Bank Terminal of Numismatics. */
+    public static final String BANK_WITHDRAWAL = "numismatics.bank_withdrawal";
+
     // Bone meal growth of other mods, held to the season rule (season.OutOfSeasonGrowth).
     /** Fertilizer item of Farm & Charm. */
     public static final String GROWTH_FERTILIZER = "farm_and_charm.fertilizer";

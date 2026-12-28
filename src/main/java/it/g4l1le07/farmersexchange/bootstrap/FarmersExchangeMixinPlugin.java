@@ -58,6 +58,11 @@ public final class FarmersExchangeMixinPlugin implements IMixinConfigPlugin {
                 "singleTransfer", "(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/inventory/Slot;)V",
                 List.of(),
                 "farmersexchange$onlyWhereTheItemFitsBack"));
+        hooks.put("numismatics.BankMenuMixin", new CallWrapHook(
+                HookStatus.BANK_WITHDRAWAL,
+                "quickMoveStack", "(Lnet/minecraft/world/entity/player/Player;I)Lnet/minecraft/world/item/ItemStack;",
+                "net/minecraft/world/inventory/Slot", "remove", "(I)Lnet/minecraft/world/item/ItemStack;",
+                "farmersexchange$takeOnlyWhatMoved"));
         return Map.copyOf(hooks);
     }
 
