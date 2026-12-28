@@ -3,13 +3,17 @@ package it.g4l1le07.farmersexchange.season;
 import it.g4l1le07.farmersexchange.FarmersExchange;
 import it.g4l1le07.farmersexchange.api.event.FarmSeasonChangedEvent;
 import it.g4l1le07.farmersexchange.config.FarmersExchangeConfig;
+import it.g4l1le07.farmersexchange.network.SeasonSyncPayload;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -64,6 +68,14 @@ public final class SeasonTracker {
     }
 
     @SubscribeEvent
+    public void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        SeasonSnapshot now = current;
+        if (now != null && event.getEntity() instanceof ServerPlayer player) {
+            send(player, now);
+        }
+    }
+
+    @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
         if (--ticksUntilCheck > 0) {
             return;
@@ -90,6 +102,14 @@ public final class SeasonTracker {
         if (before != null && before.subSeason() != now.subSeason()) {
             FarmersExchange.LOGGER.info("Season changed: {} -> {}", before.subSeason(), now.subSeason());
             NeoForge.EVENT_BUS.post(new FarmSeasonChangedEvent(server, before.subSeason(), now.subSeason()));
+            server.getPlayerList().getPlayers().forEach(player -> send(player, now));
+        }
+    }
+
+    /** Clients without the mod, or with a version before 1.1.3, do not get the season. */
+    private static void send(ServerPlayer player, SeasonSnapshot now) {
+        if (player.connection.hasChannel(SeasonSyncPayload.TYPE)) {
+            PacketDistributor.sendToPlayer(player, new SeasonSyncPayload(now.subSeason()));
         }
     }
 }

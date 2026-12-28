@@ -1,9 +1,11 @@
 package it.g4l1le07.farmersexchange.gametest;
 
 import com.mojang.authlib.GameProfile;
+import it.g4l1le07.farmersexchange.FarmersExchange;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -16,6 +18,9 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
@@ -77,13 +82,29 @@ final class TestPlayers {
         onTheGround(player).forEach(ItemEntity::discard);
     }
 
+    /** The packets of this mod sent to the player so far. */
+    static <T extends CustomPacketPayload> List<T> received(ServerPlayer player, Class<T> type) {
+        return ((Mute) player.connection).payloads.stream().filter(type::isInstance).map(type::cast).toList();
+    }
+
     private static final class Mute extends ServerGamePacketListenerImpl {
+        private final List<CustomPacketPayload> payloads = new ArrayList<>();
+
         Mute(MinecraftServer server, ServerPlayer player, CommonListenerCookie cookie) {
             super(server, new Connection(PacketFlow.SERVERBOUND), player, cookie);
         }
 
         @Override
         public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
+            if (packet instanceof ClientboundCustomPayloadPacket custom) {
+                payloads.add(custom.payload());
+            }
+        }
+
+        /** As a client with this mod, and no other, would say. */
+        @Override
+        public boolean hasChannel(ResourceLocation channel) {
+            return channel.getNamespace().equals(FarmersExchange.MOD_ID);
         }
     }
 

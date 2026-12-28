@@ -5,6 +5,7 @@ import it.g4l1le07.farmersexchange.config.FarmersExchangeConfig;
 import it.g4l1le07.farmersexchange.data.FarmersExchangeDataMaps;
 import it.g4l1le07.farmersexchange.market.ClientMarket;
 import it.g4l1le07.farmersexchange.market.MarketManager;
+import it.g4l1le07.farmersexchange.network.SyncedSeason;
 import it.g4l1le07.farmersexchange.price.PriceSources;
 import it.g4l1le07.farmersexchange.season.SeasonPricing;
 import it.g4l1le07.farmersexchange.season.SeasonSnapshot;
@@ -47,18 +48,23 @@ public final class FarmersExchangeAPI {
      * world. False in menus and while data packs load before the world starts.
      */
     public static boolean isSeasonKnown() {
-        return SeasonTracker.get().current() != null || ClientLevelAccess.get() != null;
+        return SeasonTracker.get().current() != null || SyncedSeason.get() != null || ClientLevelAccess.get() != null;
     }
 
     /**
-     * Current sub-season of the overworld. On a client connected to a remote server, the
-     * sub-season of the level the player is in. {@link FarmSubSeason#EARLY_SPRING} while
+     * Current sub-season of the overworld, the one prices follow in every dimension. On a client
+     * connected to a remote server without this mod, or with a version before 1.1.3, the sub-season
+     * of the level the player is in. {@link FarmSubSeason#EARLY_SPRING} while
      * {@link #isSeasonKnown()} is false.
      */
     public static FarmSubSeason getSubSeason() {
         SeasonSnapshot server = SeasonTracker.get().current();
         if (server != null) {
             return server.subSeason();
+        }
+        FarmSubSeason synced = SyncedSeason.get();
+        if (synced != null) {
+            return synced;
         }
         Level clientLevel = ClientLevelAccess.get();
         if (clientLevel != null) {

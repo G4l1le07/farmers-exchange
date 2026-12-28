@@ -17,8 +17,10 @@ import it.g4l1le07.farmersexchange.market.ClientMarket;
 import it.g4l1le07.farmersexchange.market.MarketManager;
 import it.g4l1le07.farmersexchange.network.LicenseSyncPayload;
 import it.g4l1le07.farmersexchange.network.MarketSyncPayload;
+import it.g4l1le07.farmersexchange.network.SeasonSyncPayload;
 import it.g4l1le07.farmersexchange.network.SyncedLicenses;
 import it.g4l1le07.farmersexchange.network.SyncedMarket;
+import it.g4l1le07.farmersexchange.network.SyncedSeason;
 import it.g4l1le07.farmersexchange.season.BoneMealGuard;
 import it.g4l1le07.farmersexchange.season.OutOfSeasonGrowth;
 import it.g4l1le07.farmersexchange.season.SeasonTracker;
@@ -107,6 +109,10 @@ public final class FarmersExchange {
                 LicenseSyncPayload.TYPE,
                 LicenseSyncPayload.STREAM_CODEC,
                 (payload, context) -> SyncedLicenses.accept(payload.owned(), payload.bankBalance()));
+        registrar.playToClient(
+                SeasonSyncPayload.TYPE,
+                SeasonSyncPayload.STREAM_CODEC,
+                (payload, context) -> SyncedSeason.accept(payload.subSeason()));
     }
 
     private static void onConfigChanged(ModConfigEvent event) {

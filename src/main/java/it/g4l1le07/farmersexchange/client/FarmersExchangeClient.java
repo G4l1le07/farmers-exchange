@@ -9,6 +9,7 @@ import it.g4l1le07.farmersexchange.config.FarmersExchangeClientConfig;
 import it.g4l1le07.farmersexchange.market.ClientMarket;
 import it.g4l1le07.farmersexchange.network.SyncedLicenses;
 import it.g4l1le07.farmersexchange.network.SyncedMarket;
+import it.g4l1le07.farmersexchange.network.SyncedSeason;
 import it.g4l1le07.farmersexchange.util.ClientLevelAccess;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -40,6 +41,7 @@ public final class FarmersExchangeClient {
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
             SyncedMarket.clear();
             SyncedLicenses.clear();
+            SyncedSeason.clear();
             ClientMarket.invalidate();
         });
 
