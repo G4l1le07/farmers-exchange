@@ -17,6 +17,9 @@ Varianti dei GameTest:
   gli altri devono passare con prezzi 0);
 - `gradlew runGameTestServer -Pwith_vinery=false`: senza Vinery soltanto (le voci di età
   restano al prezzo base, una riga di avviso nel log);
+- `gradlew runGameTestServer -Ppack_mods_dir=<cartella mods>`: aggiunge le mod del pack che la
+  build non scarica (Inventory Essentials, Create, Numismatics, Farm & Charm, Meadow, Farmer's
+  Delight, Slice & Dice), prese in sola lettura da un'istanza;
 - `gradlew runGameTestServer -Pwith_serene_seasons=false`: il server non deve partire e
   deve dire che manca Serene Seasons.
 
@@ -362,3 +365,30 @@ Script KubeJS temporaneo, area vuota accanto al giocatore (in creativa), due gir
 
 Resta scoperto: le colture di mod con una crescita propria non in elenco (vedi `KUBEJS.md`,
 sezione 7); l'irrigatore montato su una contraption di Create (stesso metodo, non provato).
+
+## Correzioni della 1.1.3 (28 dic 2026)
+
+I giocatori dei test (`TestPlayers`) sono `ServerPlayer` veri con una connessione muta, fuori
+dalla lista dei giocatori: Serene Seasons manda pacchetti a tutti e un finto client non li accetta.
+
+| Bug | Test | Senza la correzione |
+|---|---|---|
+| 1-03 | `BankTerminalGameTests`: 200 Spur in banca, Ctrl+clic con spazio e a inventario pieno | 136 in banca e 127 in tasca |
+| 4-01 | `MarketBasketGameTests`: Ctrl+clic sul cestino a inventario pieno | 15 pezzi gratis |
+| 1-04 | `BankTerminalGameTests`: Shift+clic con posto per 10 monete, per nessuna, per 64 | 64 tolte, 10 arrivate |
+| 4-02 | `MarketBasketGameTests`: uscita (letta dal file salvato), uscita a inventario pieno, morte, chiusura | 0 monete salvate, 0 cadute |
+| 4-03 | `MarketBasketGameTests`: sei modi di prendere la pila, cursore pieno, Shift+clic con poco posto | 8 pezzi su 16 |
+| 5-02, 5-07 | `CropHelpersGameTests`: estate, primavera, estate sotto vetro | carote mature d'estate |
+| 1-06 | `BoneMealGuardGameTests`: mano, Compost, distributore, annaffiatoio | le piante del tag crescono |
+| 4-05 | `SellingBinGameTests`: il chunk è da salvare dopo un clic su ognuna delle due metà | non lo è |
+| 4-06 | `SeasonSyncGameTests`: il pacchetto all'ingresso e il suo codec | (funzione nuova) |
+
+Tolta la correzione, i test delle righe da 1-03 a 4-05 falliscono come scritto nella terza colonna.
+
+Jar vero (`build/libs`, non le classi di sviluppo) su un server dedicato, con le mod del pack e
+senza facoltative: parte, scrive gli agganci attivi, si ferma bene. Con un datapack che riempie
+il tag, il distributore non fa crescere le barbabietole e tiene la farina; sul grano la usa.
+
+Non provato in automatico: il tooltip nel Nether con un client vero collegato, l'invio della
+stagione quando cambia, terra fertilizzata col forcone e irrigatore sulle piante del tag (stessa
+riga di codice dell'annaffiatoio, che è provato).

@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.1.3 - 28 dic 2026 (Beta, non pubblicata)
+
+Correzioni dalla caccia ai bug del pack. Tra parentesi il numero del bug.
+
+**Soldi e merce**
+- Ctrl+clic di Inventory Essentials (1-03, 4-01): sul server il trasferimento di un pezzo è
+  rifiutato dagli slot in cui l'oggetto non si può rimettere. Prima creava fino a 63 monete a
+  clic nel Bank Terminal di Numismatics e dava 15 pezzi gratis dal cestino del Market. Per la
+  stessa regola non fa più niente sul risultato di crafting, fornaci e villager.
+- Bank Terminal (1-04): lo Shift+clic toglie dal conto solo le monete entrate nell'inventario.
+- Market di Farming for Blockheads (4-02): le monete nel riquadro tornano a chi esce, muore o
+  gioca quando il server si ferma. A inventario pieno cadono a terra.
+- Market (4-03): clic destro e tasto Q prendono la pila intera, che è quella pagata; lo
+  Shift+clic non compra se la pila non entra tutta.
+- Selling Bin (4-05): i pezzi aggiunti col clic destro a una pila già dentro si salvano.
+
+**Colture**
+- Spaventapasseri di Farm & Charm e api (5-02, 5-07): fuori stagione non fanno crescere le
+  colture. In stagione e sotto la serra sì. Gli agganci della guardia sono nove.
+- Tag di blocchi `farmers_exchange:no_bone_meal` (1-06), vuoto nella mod: le piante che ci
+  stanno rifiutano la farina d'ossa senza consumarla, a mano, dai distributori e dalle
+  macchine. Le saltano anche Compost e terra fertilizzata di Farm & Charm, annaffiatoio di
+  Meadow e irrigatore di Slice & Dice.
+
+**Tooltip**
+- Collegati a un server, nel Nether e nell'End i prezzi seguono la stagione dell'Overworld
+  (4-06). Serve la 1.1.3 sul server e sul client.
+
+**Prove**
+- JUnit 145/145. GameTest 97/97 con i jar del pack (proprietà nuova `pack_mods_dir`), 95/95
+  con le facoltative di sviluppo, 92/92 senza Vinery, 57/57 senza facoltative.
+- Il jar parte su un server dedicato con e senza le mod facoltative. Non provata in gioco.
+
 ## 1.1.2 - 18 dic 2026 (Beta, non pubblicata)
 
 **Stagioni anche fuori dall'Overworld**

@@ -972,3 +972,23 @@ vero).
 ### Non verificato
 - Prova nel pack (concept-dev): non fatta, serve il permesso.
 - Il ramo `senza-permessi` non ha questo fix.
+
+## 28 dic 2026 - correzioni dalla caccia ai bug (1.1.3)
+
+### Fatto
+- Punti 1-03, 4-01, 1-04, 4-02, 4-03, 5-02, 5-07, 1-06, 4-05 e 4-06, un commit per punto. Ogni causa
+  riletta nel codice delle mod prima di correggere: tutte confermate.
+- Il Ctrl+clic si ferma con una regola generale (lo slot riprende il suo oggetto?) e non con un
+  elenco di menu, così vale anche per cassa, crafting e altre mod.
+- Tag `farmers_exchange:no_bone_meal`. Non sta dentro `OutOfSeasonGrowth.mayGrow`, che decide anche
+  tick casuali, spaventapasseri e api: lì la pianta deve crescere.
+- GameTest con le mod vere del pack: `pack_mods_dir`. Numismatics legge `log4j2.configurationFile`
+  come URI e con un percorso Windows si ferma: `build.gradle` glielo passa come URI.
+
+### Note
+- In stagione le api rompono ancora il mais alto di Farm & Charm: succedeva già, non toccato.
+- Gli altri terreni che concimano da soli (Fertilized Farmland, Rich Soil) fanno crescere anche le
+  piante del tag.
+
+### Non verificato
+- Prova in gioco e nel pack.

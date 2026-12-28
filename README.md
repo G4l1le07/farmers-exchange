@@ -11,7 +11,7 @@ tooltip, fa pagare a valore il mercato di Farming for Blockheads e può chiudere
 licenza alcuni suoi articoli.
 
 Nata per il modpack Cropolis, funziona in qualunque pack: prezzi e parametri vengono dai
-datapack, la mod non ne contiene. Versione 1.1.2, canale Beta.
+datapack, la mod non ne contiene (solo un tag vuoto). Versione 1.1.3, canale Beta.
 
 Developed with AI assistance.
 
@@ -34,11 +34,13 @@ Il jar si scarica dalle release di GitHub: https://github.com/G4l1le07/farmers-e
 - **Niente scorciatoie fuori stagione.** Se Serene Seasons non fa crescere le colture fuori
   stagione (`out_of_season_crop_behavior = 1`), non le fanno crescere nemmeno dispenser,
   deployer, concimi, annaffiatoi, terricci e irrigatori di altre mod (elenco in "Agganci ad
-  altre mod"). Stessa regola di Serene Seasons: serra e colture senza tag come prima.
+  altre mod"), né lo spaventapasseri di Farm & Charm e le api (dalla 1.1.3). Stessa regola di Serene Seasons: serra e colture senza tag come prima.
   Fuori dall'Overworld (Nether, End e altre dimensioni senza stagioni, dove Serene Seasons fa
   crescere tutto tutto l'anno) una coltura con un tag di stagione segue il calendario
   dell'Overworld, anche con i tick casuali; sotto il Greenhouse Glass cresce sempre, la verruca
   del Nether (di tutto l'anno) e il chorus (senza tag) come prima. Dalla 1.1.2.
+- **Piante senza farina d'ossa.** Quelle nel tag `farmers_exchange:no_bone_meal`, che riempie
+  il pack, crescono solo da sole (dalla 1.1.3).
 - **Tooltip.** Sotto il nome di ogni oggetto vendibile una riga: prezzo al pezzo (un
   numero intero con l'icona della moneta), "di stagione" o "fuori stagione" (o l'età del
   vino), calo del mercato. Con Shift al massimo tre righe: prezzo pieno e quando il
@@ -47,6 +49,7 @@ Il jar si scarica dalle release di GitHub: https://github.com/G4l1le07/farmers-e
   qualunque moneta va bene, il resto torna in monete, e se in tasca non basta paga la
   banca di Numismatics (si spegne dalla config). Con Shift+clic il primo acquisto usa tutto
   questo, le ripetizioni solo le monete messe nel riquadro. Tutti i controlli sono sul server.
+  Dal cestino si prende sempre la pila intera; le monete nel riquadro tornano a chi esce o muore.
 - **Licenze.** Gli articoli legati a una licenza hanno un lucchetto e non si comprano senza.
   Una licenza può essere a sua volta un articolo: comprata si attiva e sparisce, avuta in
   altro modo si attiva con il tasto destro.
@@ -68,6 +71,9 @@ Il jar si scarica dalle release di GitHub: https://github.com/G4l1le07/farmers-e
 | [KubeJS](https://modrinth.com/mod/kubejs) | 2101 o più nuova | facoltativa: l'API negli script come `FarmersExchange` |
 | [[Let's Do] Vinery](https://modrinth.com/mod/lets-do-vinery) | 1.5 o più nuova | facoltativa: prezzo del vino con l'età |
 | [Create: Numismatics](https://modrinth.com/mod/numismatics) | 1.1 o più nuova | facoltativa: icone delle monete nei prezzi, la banca paga al mercato |
+
+Con [Inventory Essentials](https://modrinth.com/mod/inventory-essentials) la mod ferma il Ctrl+clic
+sugli slot che non riprendono l'oggetto (monete della banca, cestino del mercato, risultati).
 
 Provata con Serene Seasons 10.1.0.9, wd's Selling Bin 1.6, Farming for Blockheads
 21.1.14, KubeJS 2101.7.2, Vinery 1.5.6, Numismatics 1.1.0.
@@ -202,6 +208,21 @@ dice solo cosa danno.
   stage di `requires` la vede con "Requires the license: …". Il server rifiuta in tutti e due
   i casi, anche con il tasto destro.
 
+### `no_bone_meal`: piante che rifiutano la farina d'ossa
+
+Un tag di blocchi, non una data map: `data/farmers_exchange/tags/block/no_bone_meal.json`. Nella
+mod è vuoto.
+
+```json
+{ "values": [{ "id": "herbalbrews:coffee_plant", "required": false }] }
+```
+
+Sulle piante del tag la farina d'ossa non funziona e non si consuma, in ogni stagione: a mano,
+dai distributori, dal deployer. Vale anche per Compost di Farm & Charm, terra fertilizzata col
+forcone, annaffiatoio di Meadow e irrigatore di Slice & Dice. La crescita naturale e i terreni
+che concimano da soli (Fertilized Farmland, Rich Soil) non cambiano. All'avvio il log dice
+quanti blocchi ci sono: "Bone meal: refused by 5 blocks".
+
 ### `aging`: prezzo con l'età (vino di Vinery)
 
 ```json
@@ -298,8 +319,7 @@ Da Java: `it.g4l1le07.farmersexchange.api.FarmersExchangeAPI` (stessi metodi) e 
 
 ## Agganci ad altre mod
 
-La mod usa quattordici mixin, ognuno su un solo punto. Sei cambiano Selling Bin e Farming for
-Blockheads:
+La mod usa ventidue mixin, ognuno su un solo punto. Undici riguardano soldi e merce:
 
 - wd's Selling Bin, `SellingBinBlockEntity.sell`: la scrittura del valore incassato,
   per applicare stagione e saturazione pezzo per pezzo;
@@ -312,7 +332,14 @@ Blockheads:
 - Farming for Blockheads, `MarketMenu.clicked`: segna solo dove inizia e finisce un clic,
   perché uno Shift+clic non spenda tutti i soldi del giocatore;
 - Farming for Blockheads, `FarmingForBlockheads.getDefaultPaymentComponent`: il testo
-  del prezzo delle offerte (solo grafica).
+  del prezzo delle offerte (solo grafica);
+- Farming for Blockheads, `MarketBasketSlot.remove` (aggiunto) e `MarketMenu.quickMoveStack`:
+  dal cestino esce la pila intera o niente;
+- wd's Selling Bin, `SellingBinBlock.useItemOn`: segna la cassa come cambiata dopo un clic;
+- Inventory Essentials, `ServerInventoryTransfers.singleTransfer`: il Ctrl+clic, rifiutato dagli
+  slot che non riprendono l'oggetto;
+- Create: Numismatics, `BankMenu.quickMoveStack`: lo Shift+clic toglie dal conto solo le monete
+  mosse davvero.
 
 Sette avvolgono la chiamata a `BonemealableBlock.performBonemeal` delle mod che fanno
 crescere le colture da sole; fuori stagione la chiamata salta (stessa regola di Serene
@@ -328,10 +355,15 @@ Seasons, solo con `out_of_season_crop_behavior = 1`):
 
 Dispenser e deployer di Create non hanno mixin: usano la farina d'ossa normale, che passa
 dall'evento `BonemealEvent` di NeoForge, rifiutato fuori stagione. All'avvio del server il
-log dice quanti di questi sette agganci sono attivi, ad esempio "Out-of-season growth
-guard: 7/7 hooks active"; quelli delle mod non installate non contano come errore.
+log dice quanti agganci sono attivi, ad esempio "Out-of-season growth guard: 9/9 hooks
+active"; quelli delle mod non installate non contano come errore.
 
-L'ultimo è su Minecraft, non su un'altra mod: `BlockStateBase.randomTick`, il tick casuale di
+Gli altri due agganci di quei nove non passano dalla farina d'ossa: la lambda di
+`ScarecrowBlockEntity.tick` (spaventapasseri di Farm & Charm) e `Bee.BeeGrowCropGoal.tick` di
+Minecraft (le api). Un altro mixin su `FertilizerItem.useOn` toglie dalle piante scelte dal
+Compost quelle del tag `no_bone_meal`.
+
+L'ultimo è su Minecraft: `BlockStateBase.randomTick`, il tick casuale di
 ogni blocco (dalla 1.1.2). Fuori dall'Overworld, nelle dimensioni senza stagioni, salta il tick
 di una coltura con tag di stagione che non è di stagione nel calendario dell'Overworld; nel
 resto del mondo non fa niente, ci pensa Serene Seasons. Il log lo dice all'avvio: "Seasons
@@ -359,7 +391,7 @@ Serve Java 21. Un comando:
 ./gradlew build
 ```
 
-Compila, esegue i test JUnit e produce `build/libs/farmers_exchange-neoforge-1.21.1-1.1.2.jar`.
+Compila, esegue i test JUnit e produce `build/libs/farmers_exchange-neoforge-1.21.1-1.1.3.jar`.
 La build è riproducibile: con gli stessi sorgenti il jar è identico byte per byte. Le
 versioni delle altre mod sono fissate in `gradle.properties` (Maven di Modrinth).
 
@@ -371,7 +403,9 @@ Farming for Blockheads veri):
 ```
 
 Varianti: `-Pwith_optional_mods=false` (senza Selling Bin, Farming for Blockheads e Vinery),
-`-Pwith_vinery=false`, `-Pwith_serene_seasons=false` (il server non deve partire). Come è provata la mod:
+`-Pwith_vinery=false`, `-Pwith_serene_seasons=false` (il server non deve partire),
+`-Ppack_mods_dir=<cartella mods>` (aggiunge da un'istanza Inventory Essentials, Create, Numismatics,
+Farm & Charm, Meadow, Farmer's Delight e Slice & Dice, che la build non scarica). Come è provata la mod:
 [docs/TEST.md](docs/TEST.md).
 
 Server e client di sviluppo, anche insieme:
@@ -410,7 +444,7 @@ con la mod:
 [MIT](LICENSE). Si può includere nei modpack, modificare e ridistribuire, citando
 l'autore. Le altre mod restano dei loro autori e con le loro licenze: Farmers' Exchange non ne
 contiene il codice. Farming for Blockheads è "All Rights Reserved" e la sua pagina dei
-permessi non parla di mixin: Farmers' Exchange ne cambia quattro metodi mentre il gioco gira,
+permessi non parla di mixin: Farmers' Exchange ne cambia sei metodi mentre il gioco gira,
 senza ridistribuirlo. Prima di pubblicare si chiede all'autore.
 
 Autore: G4l1le07.
