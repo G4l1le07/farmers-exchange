@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import it.g4l1le07.farmersexchange.bootstrap.HookInspector.CallWrapHook;
 import it.g4l1le07.farmersexchange.bootstrap.HookInspector.FieldWriteHook;
 import it.g4l1le07.farmersexchange.bootstrap.HookInspector.Member;
+import it.g4l1le07.farmersexchange.bootstrap.HookInspector.OverrideHook;
 import it.g4l1le07.farmersexchange.bootstrap.HookInspector.ReturnValueHook;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -64,6 +65,25 @@ class HookInspectorTest {
         assertFalse(HookInspector.handlerMerged(binWith(method("sell", "(Z)V", 1)), HOOK.handlerName()), "untouched class");
         MethodNode stranger = new MethodNode(Opcodes.ACC_PRIVATE, "wrapOperation$zzk000$othermod$applyDiscount", "()V", null, null);
         assertFalse(HookInspector.handlerMerged(binWith(method("sell", "(Z)V", 1), stranger), HOOK.handlerName()), "another mod's handler");
+    }
+
+    // ------------------------------------------------------------ override hook (market basket)
+
+    @Test
+    void anOverrideGoesInOnlyWhereThereIsNone() {
+        OverrideHook hook = new OverrideHook("test", "com/example/Slot", "remove", "(I)V");
+        ClassNode slot = binWith(method("onTake", "()V", 0));
+        slot.superName = "com/example/Slot";
+        assertTrue(HookInspector.matches(slot, hook));
+        assertFalse(HookInspector.declares(slot, hook), "not there before the mixin");
+
+        slot.methods.add(method("remove", "(I)V", 0));
+        assertFalse(HookInspector.matches(slot, hook), "the target has its own");
+        assertTrue(HookInspector.declares(slot, hook), "there after the mixin");
+
+        ClassNode other = binWith();
+        other.superName = "java/lang/Object";
+        assertFalse(HookInspector.matches(other, hook), "another parent class");
     }
 
     // ------------------------------------------------------------ return value hook (market)

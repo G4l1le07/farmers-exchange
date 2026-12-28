@@ -21,6 +21,10 @@ public final class HookStatus {
     /** Where a click on the market of Farming for Blockheads starts and ends (clicked). */
     public static final String FFB_CLICK = "farmingforblockheads.click";
 
+    /** The basket of the market of Farming for Blockheads gives its whole stack. */
+    public static final String FFB_BASKET = "farmingforblockheads.basket";
+    /** Shift+click on the basket of the market of Farming for Blockheads: all or nothing. */
+    public static final String FFB_QUICK_MOVE = "farmingforblockheads.quick_move";
     /** The single item transfer (Ctrl+click) of Inventory Essentials, on the server. */
     public static final String SINGLE_TRANSFER = "inventoryessentials.single_transfer";
 

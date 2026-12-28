@@ -2,6 +2,7 @@ package it.g4l1le07.farmersexchange.compat.ffb;
 
 import it.g4l1le07.farmersexchange.FarmersExchange;
 import it.g4l1le07.farmersexchange.bootstrap.HookStatus;
+import it.g4l1le07.farmersexchange.compat.HookCheck;
 import it.g4l1le07.farmersexchange.compat.numismatics.NumismaticsBank;
 import it.g4l1le07.farmersexchange.data.FarmersExchangeDataMaps;
 import it.g4l1le07.farmersexchange.data.MarketLicense;
@@ -57,6 +58,13 @@ public final class FfbCompat {
             findBank();
         });
         NeoForge.EVENT_BUS.addListener(DataMapsUpdatedEvent.class, FfbCompat::onDataMapsUpdated);
+        // By name: loading the classes is what puts the hooks in.
+        HookCheck.atServerStart(MOD_ID, "net.blay09.mods.farmingforblockheads.menu.MarketBasketSlot", HookStatus.FFB_BASKET,
+                "Market basket: any click takes the whole stack that was paid",
+                "A right click on the market basket gives half of what is paid until Farmers' Exchange supports this version.");
+        HookCheck.atServerStart(MOD_ID, "net.blay09.mods.farmingforblockheads.menu.MarketMenu", HookStatus.FFB_QUICK_MOVE,
+                "Market basket: Shift+click buys only what fits in the inventory",
+                "A Shift+click on the market basket with little room loses pieces that were paid until Farmers' Exchange supports this version.");
         FarmersExchange.LOGGER.info("Farming for Blockheads found: market offers can require a license and are paid by value");
     }
 

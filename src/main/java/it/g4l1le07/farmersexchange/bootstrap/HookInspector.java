@@ -12,7 +12,7 @@ import org.objectweb.asm.tree.MethodNode;
 /** Looks at the bytecode of a hook target. Only ASM types: usable before the game loads. */
 final class HookInspector {
     /** A spot in a class of another mod that one of our mixins hooks. */
-    sealed interface Hook permits FieldWriteHook, ReturnValueHook, CallWrapHook {
+    sealed interface Hook permits FieldWriteHook, ReturnValueHook, CallWrapHook, OverrideHook {
         /** Key in {@link HookStatus}. */
         String id();
     }
@@ -60,6 +60,17 @@ final class HookInspector {
      */
     record CallWrapHook(String id, String method, String descriptor, String callOwner, String callName, String callType,
                         String handlerName) implements Hook {
+    }
+
+    /**
+     * An override a mixin adds to the target, of a method the target inherits.
+     *
+     * @param id         key in {@link HookStatus}
+     * @param superName  internal name of the class the target must extend directly
+     * @param method     name of the overridden method
+     * @param descriptor descriptor of that method
+     */
+    record OverrideHook(String id, String superName, String method, String descriptor) implements Hook {
     }
 
     /** A field or a method the target must declare. */
@@ -117,6 +128,16 @@ final class HookInspector {
         return hook.shadows().stream().allMatch(member -> member.field()
                 ? findField(target, member.name(), member.descriptor()) != null
                 : find(target, member.name(), member.descriptor()) != null);
+    }
+
+    /** True when the untouched target extends the expected class and has no override of its own. */
+    static boolean matches(ClassNode target, OverrideHook hook) {
+        return hook.superName().equals(target.superName) && !declares(target, hook);
+    }
+
+    /** True when the target has the method itself: once the mixin is in, its override. */
+    static boolean declares(ClassNode target, OverrideHook hook) {
+        return find(target, hook.method(), hook.descriptor()) != null;
     }
 
     /**

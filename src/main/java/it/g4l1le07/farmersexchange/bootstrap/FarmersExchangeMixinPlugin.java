@@ -4,6 +4,7 @@ import it.g4l1le07.farmersexchange.bootstrap.HookInspector.CallWrapHook;
 import it.g4l1le07.farmersexchange.bootstrap.HookInspector.FieldWriteHook;
 import it.g4l1le07.farmersexchange.bootstrap.HookInspector.Hook;
 import it.g4l1le07.farmersexchange.bootstrap.HookInspector.Member;
+import it.g4l1le07.farmersexchange.bootstrap.HookInspector.OverrideHook;
 import it.g4l1le07.farmersexchange.bootstrap.HookInspector.ReturnValueHook;
 import java.io.IOException;
 import java.util.HashMap;
@@ -63,6 +64,15 @@ public final class FarmersExchangeMixinPlugin implements IMixinConfigPlugin {
                 "quickMoveStack", "(Lnet/minecraft/world/entity/player/Player;I)Lnet/minecraft/world/item/ItemStack;",
                 "net/minecraft/world/inventory/Slot", "remove", "(I)Lnet/minecraft/world/item/ItemStack;",
                 "farmersexchange$takeOnlyWhatMoved"));
+        hooks.put("ffb.MarketBasketSlotMixin", new OverrideHook(
+                HookStatus.FFB_BASKET,
+                "net/minecraft/world/inventory/Slot",
+                "remove", "(I)Lnet/minecraft/world/item/ItemStack;"));
+        hooks.put("ffb.MarketMenuQuickMoveMixin", new ReturnValueHook(
+                HookStatus.FFB_QUICK_MOVE,
+                "quickMoveStack", "(Lnet/minecraft/world/entity/player/Player;I)Lnet/minecraft/world/item/ItemStack;",
+                List.of(),
+                "farmersexchange$wholeStackOrNothing"));
         return Map.copyOf(hooks);
     }
 
@@ -137,6 +147,7 @@ public final class FarmersExchangeMixinPlugin implements IMixinConfigPlugin {
                 case FieldWriteHook write -> HookInspector.matches(target, write);
                 case ReturnValueHook value -> HookInspector.matches(target, value);
                 case CallWrapHook wrap -> HookInspector.matches(target, wrap);
+                case OverrideHook override -> HookInspector.matches(target, override);
             };
         } catch (ClassNotFoundException | IOException e) {
             matches = false;
@@ -169,6 +180,7 @@ public final class FarmersExchangeMixinPlugin implements IMixinConfigPlugin {
             case FieldWriteHook write -> HookInspector.handlerMerged(targetClass, write.handlerName()) ? HookStatus.State.READY : HookStatus.State.NOT_APPLIED;
             case CallWrapHook wrap -> HookInspector.handlerMerged(targetClass, wrap.handlerName()) ? HookStatus.State.READY : HookStatus.State.NOT_APPLIED;
             case ReturnValueHook value -> HookInspector.handlerCalled(targetClass, value) ? HookStatus.State.APPLIED : HookStatus.State.NOT_APPLIED;
+            case OverrideHook override -> HookInspector.declares(targetClass, override) ? HookStatus.State.APPLIED : HookStatus.State.NOT_APPLIED;
         };
         HookStatus.set(hook.id(), state);
     }

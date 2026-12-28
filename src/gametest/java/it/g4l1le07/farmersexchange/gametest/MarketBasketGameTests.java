@@ -1,8 +1,10 @@
 package it.g4l1le07.farmersexchange.gametest;
 
 import it.g4l1le07.farmersexchange.FarmersExchange;
+import it.g4l1le07.farmersexchange.compat.ffb.MarketBasket;
 import it.g4l1le07.farmersexchange.compat.ffb.MarketPayment;
 import it.g4l1le07.farmersexchange.compat.inventoryessentials.SingleTransferGuard;
+import java.util.List;
 import java.util.Set;
 import net.blay09.mods.farmingforblockheads.menu.MarketMenu;
 import net.minecraft.core.BlockPos;
@@ -10,6 +12,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.fml.ModList;
@@ -25,7 +28,7 @@ public final class MarketBasketGameTests {
     private static final String NAMESPACE = FarmersExchange.MOD_ID;
     private static final ResourceLocation SIXTEEN = ResourceLocation.fromNamespaceAndPath(NAMESPACE, "market_test/sixteen");
     private static final int PAYMENT = MarketPayment.PAYMENT_SLOT;
-    private static final int BASKET = 1;
+    private static final int BASKET = MarketBasket.BASKET_SLOT;
 
     private MarketBasketGameTests() {
     }
@@ -42,6 +45,64 @@ public final class MarketBasketGameTests {
             TestPlayers.fill(player, Items.WOODEN_HOE);
             SingleTransfer.run(player, menu, menu.getSlot(BASKET));
             expect(helper, player, menu, 0, 10, "Ctrl+click with a full inventory");
+        } finally {
+            TestPlayers.remove(player);
+        }
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------- all that is paid
+
+    @GameTest(templateNamespace = NAMESPACE, template = "empty", batch = "basket_clicks")
+    public static void anyClickGivesTheWholeStack(GameTestHelper helper) {
+        record Click(String name, int button, ClickType type) {
+        }
+        for (Click click : List.of(new Click("left click", 0, ClickType.PICKUP), new Click("right click", 1, ClickType.PICKUP),
+                new Click("drop key", 0, ClickType.THROW), new Click("Ctrl+drop key", 1, ClickType.THROW),
+                new Click("number key", 5, ClickType.SWAP), new Click("Shift+click", 0, ClickType.QUICK_MOVE))) {
+            ServerPlayer player = TestPlayers.join(helper);
+            try {
+                MarketMenu menu = openWith(helper, player, 2);
+                menu.clicked(BASKET, click.button(), click.type(), player);
+                expect(helper, player, menu, 16, 0, click.name());
+            } finally {
+                TestPlayers.remove(player);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = NAMESPACE, template = "empty", batch = "basket_cursor")
+    public static void theCursorTakesTheWholeStackOrNothing(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.join(helper);
+        try {
+            MarketMenu menu = openWith(helper, player, 10);
+            menu.setCarried(new ItemStack(Items.WHEAT_SEEDS, 48));
+            menu.clicked(BASKET, 1, ClickType.PICKUP, player);
+            expect(helper, player, menu, 64, 8, "16 seeds on top of 48");
+            menu.setCarried(new ItemStack(Items.WHEAT_SEEDS, 49));
+            menu.clicked(BASKET, 0, ClickType.PICKUP, player);
+            expect(helper, player, menu, 49, 8, "no room for 16 on top of 49");
+        } finally {
+            TestPlayers.remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = NAMESPACE, template = "empty", batch = "basket_shift_room")
+    public static void shiftClickNeedsRoomForTheWholeStack(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.join(helper);
+        try {
+            MarketMenu menu = openWith(helper, player, 10);
+            player.getInventory().items.set(20, new ItemStack(Items.WHEAT_SEEDS, 54));
+            TestPlayers.fill(player, Items.WOODEN_HOE);
+            menu.clicked(BASKET, 0, ClickType.QUICK_MOVE, player);
+            expect(helper, player, menu, 54, 10, "room for 10 of 16");
+
+            // 6 more in another stack: 16 in all, without a free slot
+            player.getInventory().items.set(21, new ItemStack(Items.WHEAT_SEEDS, 58));
+            menu.clicked(BASKET, 0, ClickType.QUICK_MOVE, player);
+            expect(helper, player, menu, 128, 8, "room for 16 in two stacks");
         } finally {
             TestPlayers.remove(player);
         }
