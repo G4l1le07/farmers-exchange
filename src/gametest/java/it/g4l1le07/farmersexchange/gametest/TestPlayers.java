@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import it.g4l1le07.farmersexchange.FarmersExchange;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -58,6 +60,25 @@ final class TestPlayers {
     /** Logs the player out the way the server does: event, save, then the open menu is closed. */
     static void logOut(ServerPlayer player) {
         player.server.getPlayerList().remove(player);
+    }
+
+    /** Runs something with the player on the server's list, within one tick: nobody else gets to send it packets. */
+    @SuppressWarnings("unchecked")
+    static void whileListed(ServerPlayer player, Runnable action) {
+        List<ServerPlayer> players;
+        try {
+            Field field = PlayerList.class.getDeclaredField("players");
+            field.setAccessible(true);
+            players = (List<ServerPlayer>) field.get(player.server.getPlayerList());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        players.add(player);
+        try {
+            action.run();
+        } finally {
+            players.remove(player);
+        }
     }
 
     /** How many of an item are in the inventory saved on disk for the player. */

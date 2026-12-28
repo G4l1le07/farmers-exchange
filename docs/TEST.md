@@ -376,7 +376,7 @@ dalla lista dei giocatori: Serene Seasons manda pacchetti a tutti e un finto cli
 | 1-03 | `BankTerminalGameTests`: 200 Spur in banca, Ctrl+clic con spazio e a inventario pieno | 136 in banca e 127 in tasca |
 | 4-01 | `MarketBasketGameTests`: Ctrl+clic sul cestino a inventario pieno | 15 pezzi gratis |
 | 1-04 | `BankTerminalGameTests`: Shift+clic con posto per 10 monete, per nessuna, per 64 | 64 tolte, 10 arrivate |
-| 4-02 | `MarketBasketGameTests`: uscita (letta dal file salvato), uscita a inventario pieno, morte, chiusura | 0 monete salvate, 0 cadute |
+| 4-02 | `MarketBasketGameTests`: uscita (letta dal file salvato), uscita a inventario pieno, arresto del server, morte, chiusura | 0 monete salvate, 0 cadute |
 | 4-03 | `MarketBasketGameTests`: sei modi di prendere la pila, cursore pieno, Shift+clic con poco posto | 8 pezzi su 16 |
 | 5-02, 5-07 | `CropHelpersGameTests`: estate, primavera, estate sotto vetro | carote mature d'estate |
 | 1-06 | `BoneMealGuardGameTests`: mano, Compost, distributore, annaffiatoio | le piante del tag crescono |
@@ -389,6 +389,6 @@ Jar vero (`build/libs`, non le classi di sviluppo) su un server dedicato, con le
 senza facoltative: parte, scrive gli agganci attivi, si ferma bene. Con un datapack che riempie
 il tag, il distributore non fa crescere le barbabietole e tiene la farina; sul grano la usa.
 
-Non provato in automatico: il tooltip nel Nether con un client vero collegato, l'invio della
+Non provato in automatico: l'arresto del server con un client vero e il Market aperto, il tooltip nel Nether con un client vero collegato, l'invio della
 stagione quando cambia, terra fertilizzata col forcone e irrigatore sulle piante del tag (stessa
 riga di codice dell'annaffiatoio, che è provato).

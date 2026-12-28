@@ -1,6 +1,7 @@
 package it.g4l1le07.farmersexchange.gametest;
 
 import it.g4l1le07.farmersexchange.FarmersExchange;
+import it.g4l1le07.farmersexchange.compat.ffb.FfbCompat;
 import it.g4l1le07.farmersexchange.compat.ffb.MarketBasket;
 import it.g4l1le07.farmersexchange.compat.ffb.MarketPayment;
 import it.g4l1le07.farmersexchange.compat.inventoryessentials.SingleTransferGuard;
@@ -140,6 +141,28 @@ public final class MarketBasketGameTests {
             helper.assertTrue(TestPlayers.onTheGround(player, Items.EMERALD) == 10,
                     "on the ground: " + TestPlayers.onTheGround(player, Items.EMERALD) + " emeralds of 10");
             expect(helper, player, menu, 0, 10, "after leaving with a full inventory");
+        } finally {
+            TestPlayers.remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = NAMESPACE, template = "empty", batch = "payment_server_stop")
+    public static void aStoppingServerSavesTheCoinsInThePaymentSlot(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.join(helper);
+        try {
+            MarketMenu menu = openWith(helper, player, 10);
+            menu.selectMarketEntry(SIXTEEN, true);
+            // what the server does when it stops: the event, then every player is saved
+            TestPlayers.whileListed(player, () -> {
+                FfbCompat.returnPayments(player.server);
+                player.server.getPlayerList().saveAll();
+            });
+            helper.assertTrue(TestPlayers.saved(player, "minecraft:emerald") == 10,
+                    "saved with the player: " + TestPlayers.saved(player, "minecraft:emerald") + " emeralds of 10");
+            // the log out event may still come
+            TestPlayers.logOut(player);
+            expect(helper, player, menu, 0, 10, "after the server stopped, once and only once");
         } finally {
             TestPlayers.remove(player);
         }

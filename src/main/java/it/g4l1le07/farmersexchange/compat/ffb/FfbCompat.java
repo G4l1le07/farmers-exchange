@@ -14,6 +14,7 @@ import java.util.WeakHashMap;
 import net.blay09.mods.farmingforblockheads.FarmingForBlockheads;
 import net.blay09.mods.farmingforblockheads.menu.MarketMenu;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -26,6 +27,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent;
 
@@ -53,6 +55,7 @@ public final class FfbCompat {
         // First of all: the money is back in the inventory before anyone looks at what a dead player drops.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PlayerEvent.PlayerLoggedOutEvent.class, event -> returnPayment(event.getEntity()));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, LivingDeathEvent.class, event -> returnPayment(event.getEntity()));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ServerStoppingEvent.class, event -> returnPayments(event.getServer()));
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, event -> {
             checkLicenseHook();
             findBank();
@@ -79,8 +82,17 @@ public final class FfbCompat {
     }
 
     /**
-     * Gives back what lies in the payment slot of an open market when the player leaves (the
-     * server stopping included) or dies. The market does it only when its menu closes, which is too
+     * The server is about to stop: gives everyone their payment back before players and chunks are
+     * saved. A stopping server closes the connections without waiting for them, so the log out
+     * event of a remote player may never come.
+     */
+    public static void returnPayments(MinecraftServer server) {
+        server.getPlayerList().getPlayers().forEach(FfbCompat::returnPayment);
+    }
+
+    /**
+     * Gives back what lies in the payment slot of an open market when the player leaves or dies,
+     * or the server stops. The market does it only when its menu closes, which is too
      * late: after the player was saved, or after the inventory was dropped. The slot is emptied
      * first, so that the menu finds nothing to give when it closes.
      */

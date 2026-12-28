@@ -29,8 +29,8 @@ Correzioni dalla caccia ai bug del pack. Tra parentesi il numero del bug.
   (4-06). Serve la 1.1.3 sul server e sul client.
 
 **Prove**
-- JUnit 145/145. GameTest 97/97 con i jar del pack (proprietà nuova `pack_mods_dir`), 95/95
-  con le facoltative di sviluppo, 92/92 senza Vinery, 57/57 senza facoltative.
+- JUnit 145/145. GameTest 98/98 con i jar del pack (proprietà nuova `pack_mods_dir`), 96/96
+  con le facoltative di sviluppo, 93/93 senza Vinery, 57/57 senza facoltative.
 - Il jar parte su un server dedicato con e senza le mod facoltative. Non provata in gioco.
 
 ## 1.1.2 - 18 dic 2026 (Beta, non pubblicata)
