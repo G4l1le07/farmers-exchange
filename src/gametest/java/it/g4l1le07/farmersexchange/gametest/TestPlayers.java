@@ -1,10 +1,17 @@
 package it.g4l1le07.farmersexchange.gametest;
 
 import com.mojang.authlib.GameProfile;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
@@ -20,6 +27,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -45,6 +53,22 @@ final class TestPlayers {
     /** Logs the player out the way the server does: event, save, then the open menu is closed. */
     static void logOut(ServerPlayer player) {
         player.server.getPlayerList().remove(player);
+    }
+
+    /** How many of an item are in the inventory saved on disk for the player. */
+    static int saved(ServerPlayer player, String item) {
+        Path file = player.server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(player.getStringUUID() + ".dat");
+        try {
+            CompoundTag data = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+            int count = 0;
+            for (Tag entry : data.getList("Inventory", Tag.TAG_COMPOUND)) {
+                CompoundTag stack = (CompoundTag) entry;
+                count += stack.getString("id").equals(item) ? stack.getInt("count") : 0;
+            }
+            return count;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /** Takes away what the player left on the ground. */

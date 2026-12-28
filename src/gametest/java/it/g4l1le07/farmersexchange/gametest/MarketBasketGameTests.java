@@ -48,6 +48,77 @@ public final class MarketBasketGameTests {
         helper.succeed();
     }
 
+    // --------------------------------------------------------- coins in the payment slot
+
+    @GameTest(templateNamespace = NAMESPACE, template = "empty", batch = "payment_log_out")
+    public static void loggingOutSavesTheCoinsInThePaymentSlot(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.join(helper);
+        try {
+            MarketMenu menu = openWith(helper, player, 10);
+            menu.selectMarketEntry(SIXTEEN, true);
+            helper.assertTrue(menu.getSlot(PAYMENT).getItem().getCount() == 10, "in the payment slot: " + menu.getSlot(PAYMENT).getItem());
+
+            TestPlayers.logOut(player);
+            helper.assertTrue(TestPlayers.saved(player, "minecraft:emerald") == 10,
+                    "saved with the player: " + TestPlayers.saved(player, "minecraft:emerald") + " emeralds of 10");
+            expect(helper, player, menu, 0, 10, "after leaving, once and only once");
+        } finally {
+            TestPlayers.remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = NAMESPACE, template = "empty", batch = "payment_log_out_full")
+    public static void loggingOutWithAFullInventoryDropsTheCoins(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.join(helper);
+        try {
+            MarketMenu menu = openWith(helper, player, 10);
+            menu.selectMarketEntry(SIXTEEN, true);
+            TestPlayers.fill(player, Items.WOODEN_HOE);
+            TestPlayers.logOut(player);
+            helper.assertTrue(TestPlayers.onTheGround(player, Items.EMERALD) == 10,
+                    "on the ground: " + TestPlayers.onTheGround(player, Items.EMERALD) + " emeralds of 10");
+            expect(helper, player, menu, 0, 10, "after leaving with a full inventory");
+        } finally {
+            TestPlayers.remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = NAMESPACE, template = "empty", batch = "payment_death")
+    public static void dyingDropsTheCoinsWithTheRest(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.join(helper);
+        try {
+            MarketMenu menu = openWith(helper, player, 10);
+            menu.selectMarketEntry(SIXTEEN, true);
+            player.die(player.damageSources().generic());
+            helper.assertTrue(TestPlayers.onTheGround(player, Items.EMERALD) == 10,
+                    "dropped at death: " + TestPlayers.onTheGround(player, Items.EMERALD) + " emeralds of 10");
+            // what the respawn does with the menu left open
+            menu.removed(player);
+            expect(helper, player, menu, 0, 10, "after the menu closed, once and only once");
+        } finally {
+            TestPlayers.remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = NAMESPACE, template = "empty", batch = "payment_close")
+    public static void closingTheMarketStillGivesTheCoinsBack(GameTestHelper helper) {
+        ServerPlayer player = TestPlayers.join(helper);
+        try {
+            MarketMenu menu = openWith(helper, player, 10);
+            menu.selectMarketEntry(SIXTEEN, true);
+            menu.removed(player);
+            helper.assertTrue(player.getInventory().countItem(Items.EMERALD) == 10, "back in the inventory: "
+                    + player.getInventory().countItem(Items.EMERALD));
+            expect(helper, player, menu, 0, 10, "after closing");
+        } finally {
+            TestPlayers.remove(player);
+        }
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private static MarketMenu openWith(GameTestHelper helper, ServerPlayer player, int emeralds) {

@@ -14,10 +14,16 @@ import net.blay09.mods.farmingforblockheads.FarmingForBlockheads;
 import net.blay09.mods.farmingforblockheads.menu.MarketMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.datamaps.DataMapsUpdatedEvent;
@@ -43,6 +49,9 @@ public final class FfbCompat {
     public static void init() {
         NeoForge.EVENT_BUS.addListener(PlayerContainerEvent.Open.class, FfbCompat::onContainerOpen);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, FfbCompat::onServerTick);
+        // First of all: the money is back in the inventory before anyone looks at what a dead player drops.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PlayerEvent.PlayerLoggedOutEvent.class, event -> returnPayment(event.getEntity()));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, LivingDeathEvent.class, event -> returnPayment(event.getEntity()));
         NeoForge.EVENT_BUS.addListener(ServerAboutToStartEvent.class, event -> {
             checkLicenseHook();
             findBank();
@@ -58,6 +67,27 @@ public final class FfbCompat {
     private static void findBank() {
         if (MarketPayment.bank() == null) {
             MarketPayment.setBank(NumismaticsBank.create());
+        }
+    }
+
+    /**
+     * Gives back what lies in the payment slot of an open market when the player leaves (the
+     * server stopping included) or dies. The market does it only when its menu closes, which is too
+     * late: after the player was saved, or after the inventory was dropped. The slot is emptied
+     * first, so that the menu finds nothing to give when it closes.
+     */
+    private static void returnPayment(LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player) || !(player.containerMenu instanceof MarketMenu menu)) {
+            return;
+        }
+        Slot slot = menu.getSlot(MarketPayment.PAYMENT_SLOT);
+        ItemStack payment = slot.getItem();
+        if (payment.isEmpty()) {
+            return;
+        }
+        slot.set(ItemStack.EMPTY);
+        if (!player.getInventory().add(payment)) {
+            player.drop(payment, false);
         }
     }
 
