@@ -2,7 +2,7 @@ package it.g4l1le07.farmersexchange.mixin.farmandcharm;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import it.g4l1le07.farmersexchange.season.OutOfSeasonGrowth;
+import it.g4l1le07.farmersexchange.season.BoneMealGuard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Fertilized Soil of Farm & Charm, raked with the pitchfork, grows the crops around it (a lambda
- * inside applyBoneMealEffect): out of season that growth is skipped. Applied only when Farm &
+ * inside applyBoneMealEffect): out of season, or on a plant
+ * that takes no bone meal, that growth is skipped. Applied only when Farm &
  * Charm is installed and the method still has exactly one such call, see
  * FarmersExchangeMixinPlugin.
  */
@@ -29,7 +30,7 @@ public abstract class FertilizedSoilBlockMixin {
             require = 0)
     private static void farmersexchange$guardGrowth(BonemealableBlock crop, ServerLevel level, RandomSource random, BlockPos pos,
                                                    BlockState state, Operation<Void> original) {
-        if (OutOfSeasonGrowth.mayGrow(level, pos, state)) {
+        if (BoneMealGuard.mayGrow(level, pos, state)) {
             original.call(crop, level, random, pos, state);
         }
     }

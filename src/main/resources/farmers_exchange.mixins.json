@@ -8,6 +8,7 @@
     "farmandcharm.FertilizedFarmlandBlockMixin",
     "farmandcharm.FertilizedSoilBlockMixin",
     "farmandcharm.FertilizerItemMixin",
+    "farmandcharm.FertilizerTargetsMixin",
     "farmandcharm.ScarecrowBlockEntityMixin",
     "farmersdelight.RichSoilBlockMixin",
     "BeeGrowCropGoalMixin",

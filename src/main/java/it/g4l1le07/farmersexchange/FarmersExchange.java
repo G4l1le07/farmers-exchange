@@ -2,7 +2,9 @@ package it.g4l1le07.farmersexchange;
 
 import com.mojang.logging.LogUtils;
 import it.g4l1le07.farmersexchange.aging.AgePricing;
+import it.g4l1le07.farmersexchange.bootstrap.HookStatus;
 import it.g4l1le07.farmersexchange.command.FarmersExchangeCommands;
+import it.g4l1le07.farmersexchange.compat.HookCheck;
 import it.g4l1le07.farmersexchange.compat.ffb.FfbCompat;
 import it.g4l1le07.farmersexchange.compat.inventoryessentials.SingleTransferGuard;
 import it.g4l1le07.farmersexchange.compat.numismatics.NumismaticsBank;
@@ -17,6 +19,7 @@ import it.g4l1le07.farmersexchange.network.LicenseSyncPayload;
 import it.g4l1le07.farmersexchange.network.MarketSyncPayload;
 import it.g4l1le07.farmersexchange.network.SyncedLicenses;
 import it.g4l1le07.farmersexchange.network.SyncedMarket;
+import it.g4l1le07.farmersexchange.season.BoneMealGuard;
 import it.g4l1le07.farmersexchange.season.OutOfSeasonGrowth;
 import it.g4l1le07.farmersexchange.season.SeasonTracker;
 import net.minecraft.core.registries.Registries;
@@ -66,6 +69,13 @@ public final class FarmersExchange {
         LicenseItems.init();
         // Bone meal from machines and other mods follows the season rule of Serene Seasons.
         OutOfSeasonGrowth.init();
+        BoneMealGuard.init();
+        if (ModList.get().isLoaded("farm_and_charm")) {
+            HookCheck.atServerStart("farm_and_charm", "net.satisfy.farm_and_charm.core.item.FertilizerItem", HookStatus.COMPOST_TARGETS,
+                    "Compost of Farm & Charm: skips the plants that take no bone meal",
+                    "Compost of Farm & Charm still grows the plants of " + BoneMealGuard.NO_BONE_MEAL.location()
+                            + " until Farmers' Exchange supports this version.");
+        }
 
         // Classes under compat.* touch optional mods: only reach them when the mod is there.
         if (ModList.get().isLoaded(SellingBinCompat.MOD_ID)) {

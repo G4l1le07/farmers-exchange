@@ -59,6 +59,11 @@ public final class FarmersExchangeMixinPlugin implements IMixinConfigPlugin {
                 "lambda$tick$0", "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V",
                 List.of(),
                 GUARD_HANDLER));
+        hooks.put("farmandcharm.FertilizerTargetsMixin", new CallWrapHook(
+                HookStatus.COMPOST_TARGETS,
+                "useOn", "(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;",
+                "java/util/List", "add", "(Ljava/lang/Object;)Z",
+                "farmersexchange$onlyPlantsThatTakeBoneMeal"));
         hooks.put("BeeGrowCropGoalMixin", new CallWrapHook(
                 HookStatus.GROWTH_BEE,
                 "tick", "()V",

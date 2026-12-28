@@ -2,7 +2,7 @@ package it.g4l1le07.farmersexchange.mixin.meadow;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import it.g4l1le07.farmersexchange.season.OutOfSeasonGrowth;
+import it.g4l1le07.farmersexchange.season.BoneMealGuard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * The Watering Can of Meadow, used on a crop, grows it: out of season the growth is skipped and
+ * The Watering Can of Meadow, used on a crop, grows it: out of season, or on a plant
+ * that takes no bone meal, the growth is skipped and
  * the can is used as before. Applied only when Meadow is installed and the method still has
  * exactly one such call, see FarmersExchangeMixinPlugin.
  */
@@ -28,7 +29,7 @@ public abstract class WateringCanCropMixin {
             require = 0)
     private static void farmersexchange$guardGrowth(BonemealableBlock crop, ServerLevel level, RandomSource random, BlockPos pos,
                                                    BlockState state, Operation<Void> original) {
-        if (OutOfSeasonGrowth.mayGrow(level, pos, state)) {
+        if (BoneMealGuard.mayGrow(level, pos, state)) {
             original.call(crop, level, random, pos, state);
         }
     }

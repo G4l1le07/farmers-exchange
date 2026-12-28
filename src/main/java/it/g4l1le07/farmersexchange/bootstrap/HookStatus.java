@@ -52,6 +52,9 @@ public final class HookStatus {
     /** Bees of Minecraft with nectar, over a crop. */
     public static final String GROWTH_BEE = "minecraft.bee";
 
+    /** Compost of Farm & Charm: which plants around it are listed to grow. */
+    public static final String COMPOST_TARGETS = "farm_and_charm.compost_targets";
+
     public enum State {
         /** The target mod is not installed, or its class was never looked at. */
         ABSENT,
