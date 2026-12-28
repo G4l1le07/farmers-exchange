@@ -54,6 +54,16 @@ public final class FarmersExchangeMixinPlugin implements IMixinConfigPlugin {
                 "boostPlant", "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/server/level/ServerLevel;)Z"));
         hooks.put("sliceanddice.FertilizerActionMixin", growthHook(HookStatus.GROWTH_SPRINKLER,
                 "consume$lambda$0", "(Lcom/possible_triangle/sliceanddice/api/sprinkler/SprinkleContext;Lnet/minecraft/core/BlockPos;)Lkotlin/Unit;"));
+        hooks.put("farmandcharm.ScarecrowBlockEntityMixin", new ReturnValueHook(
+                HookStatus.GROWTH_SCARECROW,
+                "lambda$tick$0", "(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V",
+                List.of(),
+                GUARD_HANDLER));
+        hooks.put("BeeGrowCropGoalMixin", new CallWrapHook(
+                HookStatus.GROWTH_BEE,
+                "tick", "()V",
+                "net/minecraft/world/level/block/state/BlockState", "is", "(Lnet/minecraft/tags/TagKey;)Z",
+                GUARD_HANDLER));
         hooks.put("inventoryessentials.ServerInventoryTransfersMixin", new ReturnValueHook(
                 HookStatus.SINGLE_TRANSFER,
                 "singleTransfer", "(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/inventory/Slot;)V",

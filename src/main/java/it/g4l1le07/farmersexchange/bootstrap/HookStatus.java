@@ -47,6 +47,11 @@ public final class HookStatus {
     /** Sprinkler of Slice & Dice with fertilizer. */
     public static final String GROWTH_SPRINKLER = "sliceanddice.sprinkler_fertilizer";
 
+    /** Scarecrow of Farm & Charm, which gives crops extra random ticks. */
+    public static final String GROWTH_SCARECROW = "farm_and_charm.scarecrow";
+    /** Bees of Minecraft with nectar, over a crop. */
+    public static final String GROWTH_BEE = "minecraft.bee";
+
     public enum State {
         /** The target mod is not installed, or its class was never looked at. */
         ABSENT,

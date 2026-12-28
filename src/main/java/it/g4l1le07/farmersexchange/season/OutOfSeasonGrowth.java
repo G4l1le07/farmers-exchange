@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.player.BonemealEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 /**
- * Bone meal growth out of season. With Serene Seasons set to "Can't grow"
+ * Growth out of season. With Serene Seasons set to "Can't grow"
  * ({@code out_of_season_crop_behavior = 1}) a crop out of season ignores random ticks and a
  * player's bone meal, but not the growth other code starts by calling
  * {@code BonemealableBlock.performBonemeal} itself. Two ways in:
@@ -27,6 +27,9 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  *       {@code mixin.farmandcharm}, {@code meadow}, {@code farmersdelight}, {@code sliceanddice}),
  *       see {@link #GUARDS}.</li>
  * </ul>
+ *
+ * Two more helpers do not use bone meal at all and are held to the same rule: the Scarecrow of
+ * Farm & Charm, which calls the crop's random tick itself, and bees, which set the next stage.
  *
  * The rule is the one of Serene Seasons ({@link SereneSeasonsFertility}): crops in season, under
  * greenhouse glass, or without a season tag grow as before.
@@ -41,7 +44,7 @@ public final class OutOfSeasonGrowth {
     /** Serene Seasons' "Can't grow": the only setting this guard follows. */
     private static final int CANT_GROW = 1;
 
-    /** A wrapped call to performBonemeal in another mod. */
+    /** A place where other code grows crops itself. */
     private record Guard(String hook, String modId, String targetClass, String name) {
     }
 
@@ -59,7 +62,11 @@ public final class OutOfSeasonGrowth {
             new Guard(HookStatus.GROWTH_RICH_SOIL, "farmersdelight",
                     "vectorwing.farmersdelight.common.block.RichSoilBlock", "Farmer's Delight rich soil"),
             new Guard(HookStatus.GROWTH_SPRINKLER, "sliceanddice",
-                    "com.possible_triangle.sliceanddice.block.sprinkler.actions.FertilizerAction$Type", "Slice & Dice sprinkler"));
+                    "com.possible_triangle.sliceanddice.block.sprinkler.actions.FertilizerAction$Type", "Slice & Dice sprinkler"),
+            new Guard(HookStatus.GROWTH_SCARECROW, "farm_and_charm",
+                    "net.satisfy.farm_and_charm.core.block.entity.ScarecrowBlockEntity", "Farm & Charm scarecrow"),
+            new Guard(HookStatus.GROWTH_BEE, "minecraft",
+                    "net.minecraft.world.entity.animal.Bee$BeeGrowCropGoal", "bees"));
 
     private OutOfSeasonGrowth() {
     }
