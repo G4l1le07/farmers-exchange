@@ -14,6 +14,7 @@
     "ffb.MarketMenuClickMixin",
     "ffb.MarketMenuMixin",
     "ffb.MarketMenuPaymentMixin",
+    "inventoryessentials.ServerInventoryTransfersMixin",
     "meadow.WateringCanAreaMixin",
     "meadow.WateringCanCropMixin",
     "sellingbin.CurrencyMixin",

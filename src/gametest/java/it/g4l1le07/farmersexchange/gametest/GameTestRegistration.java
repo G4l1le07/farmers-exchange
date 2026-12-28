@@ -42,7 +42,11 @@ public final class GameTestRegistration {
             event.register(MarketLicenseGameTests.class);
             if (ModList.get().isLoaded("selling_bin")) {
                 event.register(MarketPaymentGameTests.class);
+                event.register(MarketBasketGameTests.class);
             }
+        }
+        if (ModList.get().isLoaded("numismatics")) {
+            event.register(BankTerminalGameTests.class);
         }
         if (ModList.get().isLoaded("vinery") && ModList.get().isLoaded("selling_bin")) {
             event.register(WineAgingGameTests.class);
@@ -53,7 +57,7 @@ public final class GameTestRegistration {
      * The game test server enables every available data pack, the optional built-in packs of the
      * Selling Bin too. Two of them would change the values the tests rely on: "Foods" prices the
      * honey bottle, "Vinery Wine" prices wine with the Selling Bin's wine age processor, which fails
-     * with Vinery 1.5.6. This pack, applied after them, sets those values back, and prices the four
+     * with Vinery 1.5.6. With Numismatics a third one adds its coins to the emeralds. This pack, applied after them, sets those values back, and prices the four
  * products of the out-of-season test (a built-in pack prices the cookie).
      */
     @SubscribeEvent

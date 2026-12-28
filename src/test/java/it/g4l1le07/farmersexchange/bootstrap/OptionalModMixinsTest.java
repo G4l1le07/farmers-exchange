@@ -14,6 +14,8 @@ class OptionalModMixinsTest {
                 OptionalModMixins.requiredMod(PACKAGE, PACKAGE + ".sellingbin.SellingBinBlockEntityMixin"));
         assertEquals("farmingforblockheads",
                 OptionalModMixins.requiredMod(PACKAGE, PACKAGE + ".ffb.MarketMenuMixin"));
+        assertEquals("inventoryessentials",
+                OptionalModMixins.requiredMod(PACKAGE, PACKAGE + ".inventoryessentials.ServerInventoryTransfersMixin"));
     }
 
     @Test

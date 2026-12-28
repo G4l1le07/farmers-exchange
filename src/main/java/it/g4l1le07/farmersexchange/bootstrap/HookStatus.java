@@ -21,6 +21,9 @@ public final class HookStatus {
     /** Where a click on the market of Farming for Blockheads starts and ends (clicked). */
     public static final String FFB_CLICK = "farmingforblockheads.click";
 
+    /** The single item transfer (Ctrl+click) of Inventory Essentials, on the server. */
+    public static final String SINGLE_TRANSFER = "inventoryessentials.single_transfer";
+
     // Bone meal growth of other mods, held to the season rule (season.OutOfSeasonGrowth).
     /** Fertilizer item of Farm & Charm. */
     public static final String GROWTH_FERTILIZER = "farm_and_charm.fertilizer";

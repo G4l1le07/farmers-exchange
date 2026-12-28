@@ -53,6 +53,11 @@ public final class FarmersExchangeMixinPlugin implements IMixinConfigPlugin {
                 "boostPlant", "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/server/level/ServerLevel;)Z"));
         hooks.put("sliceanddice.FertilizerActionMixin", growthHook(HookStatus.GROWTH_SPRINKLER,
                 "consume$lambda$0", "(Lcom/possible_triangle/sliceanddice/api/sprinkler/SprinkleContext;Lnet/minecraft/core/BlockPos;)Lkotlin/Unit;"));
+        hooks.put("inventoryessentials.ServerInventoryTransfersMixin", new ReturnValueHook(
+                HookStatus.SINGLE_TRANSFER,
+                "singleTransfer", "(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/world/inventory/Slot;)V",
+                List.of(),
+                "farmersexchange$onlyWhereTheItemFitsBack"));
         return Map.copyOf(hooks);
     }
 

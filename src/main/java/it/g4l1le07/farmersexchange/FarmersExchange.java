@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import it.g4l1le07.farmersexchange.aging.AgePricing;
 import it.g4l1le07.farmersexchange.command.FarmersExchangeCommands;
 import it.g4l1le07.farmersexchange.compat.ffb.FfbCompat;
+import it.g4l1le07.farmersexchange.compat.inventoryessentials.SingleTransferGuard;
 import it.g4l1le07.farmersexchange.compat.sellingbin.SellingBinCompat;
 import it.g4l1le07.farmersexchange.compat.vinery.VineryCompat;
 import it.g4l1le07.farmersexchange.config.FarmersExchangeConfig;
@@ -71,6 +72,9 @@ public final class FarmersExchange {
         }
         if (ModList.get().isLoaded(FfbCompat.MOD_ID)) {
             FfbCompat.init();
+        }
+        if (ModList.get().isLoaded(SingleTransferGuard.MOD_ID)) {
+            SingleTransferGuard.init();
         }
         if (ModList.get().isLoaded(VineryCompat.MOD_ID)) {
             VineryCompat.init();

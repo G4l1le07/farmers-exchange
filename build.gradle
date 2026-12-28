@@ -100,6 +100,10 @@ neoForge {
 
         configureEach {
             logLevel = org.slf4j.event.Level.INFO
+            if (providers.gradleProperty('pack_mods_dir').isPresent()) {
+                // Numismatics reads this property as a URI; a Windows path stops it.
+                systemProperty 'log4j2.configurationFile', layout.buildDirectory.file("moddev/${name}Log4j2.xml").get().asFile.toURI().toString()
+            }
         }
     }
 
@@ -147,6 +151,16 @@ dependencies {
     if (withVinery) {
         localRuntime "maven.modrinth:lets-do-vinery:${vinery_modrinth}"
         localRuntime "maven.modrinth:architectury-api:${architectury_modrinth}"
+    }
+
+    // Jars of a real instance, for the tests of the hooks into those mods. Never needed to build.
+    def packModsDir = providers.gradleProperty('pack_mods_dir')
+    if (packModsDir.isPresent()) {
+        localRuntime fileTree(packModsDir.get()) {
+            include 'inventoryessentials-neoforge-*.jar', 'create-1.21.1-*.jar', 'CreateNumismatics-*.jar',
+                    'letsdo-farm_and_charm-neoforge-*.jar', 'letsdo-meadow-neoforge-*.jar', 'FarmersDelight-*.jar',
+                    'sliceanddice-*.jar', 'kotlinforforge-*.jar'
+        }
     }
 
     testImplementation platform('org.junit:junit-bom:5.11.4')

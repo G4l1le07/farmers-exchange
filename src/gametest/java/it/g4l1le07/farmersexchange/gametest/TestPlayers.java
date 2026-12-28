@@ -1,0 +1,83 @@
+package it.g4l1le07.farmersexchange.gametest;
+
+import com.mojang.authlib.GameProfile;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Real server players with a connection that sends nothing. They are not on the player list: other
+ * mods send packets to everybody on it, and a player without a client cannot take them.
+ */
+final class TestPlayers {
+    private TestPlayers() {
+    }
+
+    /** A survival player standing in the test. Whoever asks also calls {@link #remove}. */
+    static ServerPlayer join(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "test-player");
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile, ClientInformation.createDefault());
+        player.connection = new Mute(level.getServer(), player, CommonListenerCookie.createInitial(profile, false));
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
+        player.moveTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+        return player;
+    }
+
+    /** Logs the player out the way the server does: event, save, then the open menu is closed. */
+    static void logOut(ServerPlayer player) {
+        player.server.getPlayerList().remove(player);
+    }
+
+    /** Takes away what the player left on the ground. */
+    static void remove(ServerPlayer player) {
+        player.containerMenu = player.inventoryMenu;
+        onTheGround(player).forEach(ItemEntity::discard);
+    }
+
+    private static final class Mute extends ServerGamePacketListenerImpl {
+        Mute(MinecraftServer server, ServerPlayer player, CommonListenerCookie cookie) {
+            super(server, new Connection(PacketFlow.SERVERBOUND), player, cookie);
+        }
+
+        @Override
+        public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
+        }
+    }
+
+    /** Fills every free slot of the inventory (not armor and offhand) with something that stacks with nothing. */
+    static void fill(ServerPlayer player, Item unstackable) {
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.items.size(); i++) {
+            if (inventory.items.get(i).isEmpty()) {
+                inventory.items.set(i, new ItemStack(unstackable));
+            }
+        }
+    }
+
+    static List<ItemEntity> onTheGround(ServerPlayer player) {
+        return player.serverLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(6));
+    }
+
+    static int onTheGround(ServerPlayer player, Item item) {
+        return onTheGround(player).stream().map(ItemEntity::getItem).filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+}
